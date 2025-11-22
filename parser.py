@@ -1,11 +1,11 @@
 import os
 from dotenv import load_dotenv
 import PyPDF2
-from openai import OpenAI
+from anthropic import Anthropic
 import json
 
 load_dotenv()
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = Anthropic(api_key=os.getenv("CLAUDE_API_KEY"))
 
 def extract_pdf_text(pdf_path: str) -> str:
     with open(pdf_path, "rb") as f:
@@ -32,16 +32,16 @@ def parse_resume(text: str) -> dict:
     {text}
     """
 
-    response = client.chat.completions.create(
-        model="gpt-4.1",
+    response = client.messages.create(
+        model="claude-3-5-haiku-20241022",
+        max_tokens=4096,
+        system="Produce clean JSON only.",
         messages=[
-            {"role": "system", "content": "Produce clean JSON only."},
             {"role": "user", "content": prompt}
-        ],
-        temperature=0
+        ]
     )
 
-    raw = response.choices[0].message.content
+    raw = response.content[0].text
     return json.loads(raw)
 
 if __name__ == "__main__":

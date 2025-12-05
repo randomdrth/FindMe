@@ -1,0 +1,90 @@
+{
+    "skills": [
+      "Python",
+      "Pandas",
+      "NumPy",
+      "Scikit-learn",
+      "TensorFlow",
+      "PyTorch",
+      "NLTK",
+      "C",
+      "R",
+      "Java",
+      "JavaScript",
+      "Node.js",
+      "React.js",
+      "PHP",
+      "SQL",
+      "MongoDB",
+      "AWS",
+      "GCP",
+      "LaTeX",
+      "AI Agents",
+      "VLMs",
+      "LLMs",
+      "Exa AI",
+      "CrewAI",
+      "Pydantic",
+      "LangGraph",
+      "LangChain",
+      "Perplexity"
+    ],
+    "experience": [
+      {
+        "title": "Machine Learning Intern",
+        "company": "Fynd (Shopsense Retail Technologies Ltd.)",
+        "start_date": "June 2024",
+        "end_date": "May 2025",
+        "description": "Handled multiple machine learning projects including AI Catalog Enrichment, Dynamic AOP, and Virtual Try-ons"
+      },
+      {
+        "title": "Machine Learning Research & Development Intern",
+        "company": "Dolcera Corporation",
+        "start_date": "December 2024",
+        "end_date": "January 2025",
+        "description": "Conducted research on maximizing the effectiveness of AI tools in development teams"
+      },
+      {
+        "title": "Software Engineering Intern",
+        "company": "Visity",
+        "start_date": "February 2024",
+        "end_date": "April 2024",
+        "description": "Built a chatbot using OpenAI API with a Node.js backend"
+      },
+      {
+        "title": "Software Development Intern",
+        "company": "Source Pro Infotech Pvt Ltd.",
+        "start_date": "October 2023",
+        "end_date": "February 2024",
+        "description": "Developed a chatbot model using TensorFlow and NLTK in Python"
+      },
+      {
+        "title": "Data Analyst",
+        "company": "SciKnowTech",
+        "start_date": "August 2022",
+        "end_date": "June 2023",
+        "description": "Analyzed datasets and processed student information using Python, Power BI, and Tableau"
+      }
+    ],
+    "extracted_titles": [
+      "Data Analyst",
+      "Machine Learning Intern",
+      "Machine Learning Research & Development Intern",
+      "Software Development Intern",
+      "Software Engineering Intern"
+    ],
+    "education": [
+      {
+        "degree": "Master of Science in Data Science",
+        "institution": "Columbia University",
+        "start_date": "2025",
+        "end_date": "2027"
+      },
+      {
+        "degree": "Bachelor of Technology in Computer Science",
+        "institution": "Pandit Deendayal Energy University",
+        "start_date": "2021",
+        "end_date": "2025"
+      }
+    ]
+  }

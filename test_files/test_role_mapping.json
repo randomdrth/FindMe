@@ -1,0 +1,40 @@
+{
+    "canonical_roles": [
+      "Analytics / BI Analyst",
+      "Machine Learning Engineer",
+      "Research / Applied Scientist",
+      "Software Engineer"
+    ],
+    "mappings": [
+      {
+        "raw_title": "Data Analyst",
+        "canonical_role": "Analytics / BI Analyst",
+        "source": "rule",
+        "confidence": 0.95
+      },
+      {
+        "raw_title": "Software Engineering Intern",
+        "canonical_role": "Software Engineer",
+        "source": "rule",
+        "confidence": 0.95
+      },
+      {
+        "raw_title": "Machine Learning Intern",
+        "canonical_role": "Machine Learning Engineer",
+        "source": "llm",
+        "confidence": 0.9
+      },
+      {
+        "raw_title": "Machine Learning Research & Development Intern",
+        "canonical_role": "Research / Applied Scientist",
+        "source": "llm",
+        "confidence": 0.8
+      },
+      {
+        "raw_title": "Software Development Intern",
+        "canonical_role": "Software Engineer",
+        "source": "llm",
+        "confidence": 0.9
+      }
+    ]
+  }

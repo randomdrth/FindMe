@@ -2,14 +2,14 @@ import os
 import json
 import argparse
 import logging
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional, Tuple, Union
 
 from dotenv import load_dotenv
 from anthropic import Anthropic
 
 # setup
 
-load_dotenv()
+load_dotenv(".venv/.env")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -263,9 +263,13 @@ Input titles:
 
 # main rolegenerator logic
 
-def generate_roles(extracted_titles: List[str]) -> Dict[str, Any]:
+def generate_roles(resume_data: Union[List[str], Dict[str, Any]]) -> Dict[str, Any]:
     """
     Hybrid RoleGeneratorAgent.
+
+    Accepts either:
+    - A list of job titles: ["Data Scientist", "ML Engineer", ...]
+    - A full resume JSON dict with 'extracted_titles' key (like test_resume.json)
 
     1. Apply rule-based mapping to all titles.
     2. For any titles not matched, send them to the LLM.
@@ -275,6 +279,16 @@ def generate_roles(extracted_titles: List[str]) -> Dict[str, Any]:
          "mappings": [...]
        }
     """
+    # Extract titles from input - handle both list and dict formats
+    if isinstance(resume_data, dict):
+        extracted_titles = resume_data.get("extracted_titles", [])
+        if not extracted_titles:
+            raise ValueError("Resume JSON must contain 'extracted_titles' key with a list of job titles.")
+    elif isinstance(resume_data, list):
+        extracted_titles = resume_data
+    else:
+        raise TypeError("resume_data must be either a list of titles or a dict with 'extracted_titles' key.")
+
     mappings: List[Dict[str, Any]] = []
     unresolved_titles: List[str] = []
 
@@ -353,24 +367,27 @@ def main() -> None:
         "--input_json",
         type=str,
         default=None,
-        help="Optional path to JSON file containing an array of titles under key 'extracted_titles'.",
+        help="Path to JSON file (full resume JSON or JSON with 'extracted_titles' key).",
     )
     args = parser.parse_args()
 
     if args.titles:
-        titles = args.titles
+        # Pass list of titles directly
+        result = generate_roles(args.titles)
     elif args.input_json:
+        # Load full JSON and pass it - function will extract extracted_titles
         with open(args.input_json, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        titles = data.get("extracted_titles", [])
+            resume_json = json.load(f)
+        result = generate_roles(resume_json)
     else:
         raise SystemExit("Provide either --titles or --input_json.")
 
-    result = generate_roles(titles)
     print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
     main()
 
-### run with the following: python role_generator.py --input_json parsed_resume.json
+### Usage examples:
+### python role_generator.py --titles "Data Scientist" "ML Engineer"
+### python role_generator.py --input_json test_resume.json

@@ -162,57 +162,86 @@ def rule_match_title(title: str) -> Tuple[Optional[str], float]:
     return chosen, confidence
 
 
-# llm-based classifier
+# llm-based role generator from full resume
 
-def llm_map_titles(titles: List[str]) -> List[Dict[str, Any]]:
+def llm_generate_roles_from_resume(resume_data: Dict[str, Any]) -> List[Dict[str, Any]]:
     """
-    Use Claude to map each title to a canonical role from CANONICAL_ROLES.
+    Use Claude to analyze the full resume (skills, education, experience) and suggest
+    canonical roles the person could pursue based on their capabilities.
 
-    Returns a list of mappings:
+    Returns a list of role suggestions:
     [
       {
-        "raw_title": "...",
         "canonical_role": "...",
-        "confidence": float
+        "confidence": float,
+        "reasoning": "brief explanation"
       },
       ...
     ]
     """
-    if not titles:
-        return []
+    logging.info("Analyzing full resume to generate potential roles based on skills, education, and experience.")
 
-    logging.info(f"Sending {len(titles)} unresolved titles to Claude for mapping.")
-
-    # exclude "Other" from the list Claude can pick; we can add it later if needed
-    allowed_roles = [r for r in CANONICAL_ROLES if r != "Other"]
+    # Extract resume components
+    skills = resume_data.get("skills", [])
+    education = resume_data.get("education", [])
+    experience = resume_data.get("experience", [])
+    
+    # Format experience for the prompt
+    experience_text = ""
+    for exp in experience:
+        exp_text = f"- {exp.get('title', 'N/A')} at {exp.get('company', 'N/A')}"
+        if exp.get('description'):
+            exp_text += f": {exp['description']}"
+        experience_text += exp_text + "\n"
+    
+    # Format education for the prompt
+    education_text = ""
+    for edu in education:
+        edu_text = f"- {edu.get('degree', 'N/A')} from {edu.get('institution', 'N/A')}"
+        education_text += edu_text + "\n"
 
     prompt = f"""
-You are a helpful assistant that maps noisy job titles to a small set of canonical roles.
+You are a creative career advisor analyzing a resume to suggest potential roles a person could pursue based on their skills, education, and experience - NOT just their past job titles.
 
-Allowed canonical roles (choose exactly ONE of these, or "Other" if none fit):
-{allowed_roles}
+Consider their:
+- Technical skills and tools
+- Educational background
+- Work experience descriptions and accomplishments
+- Overall profile and capabilities
+- Transferable skills and potential growth areas
 
-For each input title, choose the single best canonical role and a confidence between 0 and 1.
+Think creatively and broadly about what roles this person could excel in. Don't limit yourself to their past job titles - think about what they COULD do based on their capabilities, skills, and potential. Consider roles they might not have held yet but would be well-suited for.
+
+Suggest specific, realistic job roles (e.g., "Machine Learning Engineer", "Data Scientist", "Product Manager", "Business Intelligence Analyst", etc.). Rank them by how well their profile matches and how realistic the transition would be.
 
 Return ONLY valid JSON in the following format (a list, not an object):
 
 [
   {{
-    "raw_title": "<original title>",
-    "canonical_role": "<one of the allowed roles or 'Other'>",
-    "confidence": 0.0-1.0
+    "canonical_role": "<specific job role title>",
+    "confidence": 0.0-1.0,
+    "reasoning": "<brief 1-2 sentence explanation of why this role fits based on their skills/experience/education>"
   }},
   ...
 ]
 
-Input titles:
-{titles}
+Resume Details:
+
+Skills: {skills}
+
+Education:
+{education_text}
+
+Experience:
+{experience_text}
+
+Analyze this person's full profile creatively and suggest roles they could pursue - think beyond their past titles.
 """
 
     resp = client.messages.create(
         model="claude-3-5-haiku-20241022",
-        max_tokens=1024,
-        system="Return ONLY a JSON array as specified. No extra commentary.",
+        max_tokens=2048,
+        system="Return ONLY a JSON array as specified. No extra commentary. Analyze the full resume, not just job titles.",
         messages=[{"role": "user", "content": prompt}],
     )
 
@@ -220,28 +249,20 @@ Input titles:
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as e:
-        logging.error("Failed to parse JSON from Claude in llm_map_titles.")
+        logging.error("Failed to parse JSON from Claude in llm_generate_roles_from_resume.")
         logging.error(f"Raw response:\n{raw}")
-        raise ValueError("Claude did not return valid JSON in llm_map_titles.") from e
+        raise ValueError("Claude did not return valid JSON in llm_generate_roles_from_resume.") from e
 
-    # basic validation
+    # basic validation - accept any role name the LLM suggests
     mappings: List[Dict[str, Any]] = []
     for item in data:
-        raw_title = item.get("raw_title")
         role = item.get("canonical_role")
         conf = item.get("confidence", 0.7)
+        reasoning = item.get("reasoning", "")
 
-        if not isinstance(raw_title, str):
-            continue
-
-        if role not in CANONICAL_ROLES:
-            if role in allowed_roles:
-                pass  # fine
-            elif role == "Other":
-                role = "Other"
-            else:
-                # if unknown role; fall back to Other
-                role = "Other"
+        # Accept any role name - don't restrict to canonical roles
+        if not isinstance(role, str) or not role.strip():
+            continue  # skip invalid role names
 
         try:
             conf_f = float(conf)
@@ -252,9 +273,10 @@ Input titles:
 
         mappings.append(
             {
-                "raw_title": raw_title,
-                "canonical_role": role,
+                "canonical_role": role.strip(),
                 "confidence": conf_f,
+                "reasoning": reasoning,
+                "source": "llm_resume_analysis",
             }
         )
 
@@ -265,90 +287,95 @@ Input titles:
 
 def generate_roles(resume_data: Union[List[str], Dict[str, Any]]) -> Dict[str, Any]:
     """
-    Hybrid RoleGeneratorAgent.
+    RoleGeneratorAgent that analyzes full resume to suggest roles based on capabilities.
 
     Accepts either:
-    - A list of job titles: ["Data Scientist", "ML Engineer", ...]
-    - A full resume JSON dict with 'extracted_titles' key (like test_resume.json)
+    - A list of job titles: ["Data Scientist", "ML Engineer", ...] (legacy support)
+    - A full resume JSON dict with skills, education, and experience (preferred)
 
-    1. Apply rule-based mapping to all titles.
-    2. For any titles not matched, send them to the LLM.
-    3. Merge results; produce:
+    For resume JSON:
+    1. Analyzes skills, education, and work experience descriptions
+    2. Uses LLM to suggest canonical roles based on capabilities (not just past titles)
+    3. Returns roles ranked by confidence with reasoning
+
+    Returns:
        {
          "canonical_roles": [...],
-         "mappings": [...]
+         "mappings": [
+           {
+             "canonical_role": "...",
+             "confidence": 0.0-1.0,
+             "reasoning": "...",
+             "source": "llm_resume_analysis"
+           },
+           ...
+         ]
        }
     """
-    # Extract titles from input - handle both list and dict formats
+    # Handle both list (legacy) and dict (preferred) formats
     if isinstance(resume_data, dict):
-        extracted_titles = resume_data.get("extracted_titles", [])
-        if not extracted_titles:
-            raise ValueError("Resume JSON must contain 'extracted_titles' key with a list of job titles.")
+        # Full resume analysis - generate roles based on capabilities
+        if not resume_data.get("skills") and not resume_data.get("experience") and not resume_data.get("education"):
+            raise ValueError("Resume JSON must contain at least one of: 'skills', 'experience', or 'education'.")
+        
+        # Generate roles from full resume analysis
+        mappings = llm_generate_roles_from_resume(resume_data)
+        
     elif isinstance(resume_data, list):
+        # Legacy mode: treat as list of titles (for backward compatibility)
+        logging.warning("Using legacy title-based mode. For better results, pass full resume JSON.")
         extracted_titles = resume_data
+        mappings: List[Dict[str, Any]] = []
+        unresolved_titles: List[str] = []
+
+        # Rule-based pass
+        for title in extracted_titles:
+            title_clean = title.strip()
+            if not title_clean:
+                continue
+
+            role, conf = rule_match_title(title_clean)
+            if role is None:
+                unresolved_titles.append(title_clean)
+            else:
+                mappings.append(
+                    {
+                        "canonical_role": role,
+                        "confidence": conf,
+                        "source": "rule",
+                        "reasoning": f"Matched title: {title_clean}",
+                    }
+                )
+
+        # LLM-based pass for unresolved titles (if needed)
+        if unresolved_titles:
+            # For legacy mode, we'd need to keep the old llm_map_titles function
+            # But since we're focusing on resume analysis, we'll just use rule-based
+            for title in unresolved_titles:
+                mappings.append(
+                    {
+                        "canonical_role": "Other",
+                        "confidence": 0.5,
+                        "source": "rule_fallback",
+                        "reasoning": f"Could not match title: {title}",
+                    }
+                )
     else:
-        raise TypeError("resume_data must be either a list of titles or a dict with 'extracted_titles' key.")
+        raise TypeError("resume_data must be either a list of titles or a dict with resume data.")
 
-    mappings: List[Dict[str, Any]] = []
-    unresolved_titles: List[str] = []
-
-    # 1. rule-based pass
-    for title in extracted_titles:
-        title_clean = title.strip()
-        if not title_clean:
-            continue
-
-        role, conf = rule_match_title(title_clean)
-        if role is None:
-            unresolved_titles.append(title_clean)
-        else:
-            mappings.append(
-                {
-                    "raw_title": title_clean,
-                    "canonical_role": role,
-                    "source": "rule",
-                    "confidence": conf,
-                }
-            )
-
-    # 2. llm-based pass for unresolved
-    if unresolved_titles:
-        llm_results = llm_map_titles(unresolved_titles)
-        for item in llm_results:
-            mappings.append(
-                {
-                    "raw_title": item["raw_title"],
-                    "canonical_role": item["canonical_role"],
-                    "source": "llm",
-                    "confidence": item["confidence"],
-                }
-            )
-
-    # 3. fill in any titles we somehow missed (shouldn't happen, but safety)
-    seen_raw = {m["raw_title"] for m in mappings}
-    for title in extracted_titles:
-        t = title.strip()
-        if t and t not in seen_raw:
-            mappings.append(
-                {
-                    "raw_title": t,
-                    "canonical_role": "Other",
-                    "source": "unknown",
-                    "confidence": 0.0,
-                }
-            )
-
-    # 4. aggregate canonical roles (exclude "Other")
+    # Aggregate canonical roles (sort by confidence, then alphabetically)
     canonical_set = {
         m["canonical_role"]
         for m in mappings
-        if m["canonical_role"] != "Other"
     }
     canonical_roles_sorted = sorted(canonical_set)
 
+    # Sort mappings by confidence (highest first)
+    mappings_sorted = sorted(mappings, key=lambda x: x.get("confidence", 0.0), reverse=True)
+
     return {
         "canonical_roles": canonical_roles_sorted,
-        "mappings": mappings,
+        "mappings": mappings_sorted,
     }
 
 
@@ -356,18 +383,18 @@ def generate_roles(resume_data: Union[List[str], Dict[str, Any]]) -> Dict[str, A
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Generate canonical roles from extracted job titles."
+        description="Generate canonical roles based on full resume analysis (skills, education, experience)."
     )
     parser.add_argument(
         "--titles",
         nargs="+",
-        help="Job titles to classify. Example: --titles 'Data Science Intern' 'Applied Scientist II'",
+        help="[Legacy] Job titles to classify. For better results, use --input_json with full resume.",
     )
     parser.add_argument(
         "--input_json",
         type=str,
         default=None,
-        help="Path to JSON file (full resume JSON or JSON with 'extracted_titles' key).",
+        help="Path to full resume JSON file with skills, education, and experience.",
     )
     args = parser.parse_args()
 
@@ -389,5 +416,5 @@ if __name__ == "__main__":
     main()
 
 ### Usage examples:
-### python role_generator.py --titles "Data Scientist" "ML Engineer"
 ### python role_generator.py --input_json test_resume.json
+### python role_generator.py --titles "Data Scientist" "ML Engineer"  # Legacy mode

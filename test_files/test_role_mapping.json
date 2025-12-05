@@ -1,40 +1,41 @@
 {
-    "canonical_roles": [
-      "Analytics / BI Analyst",
-      "Machine Learning Engineer",
-      "Research / Applied Scientist",
-      "Software Engineer"
-    ],
-    "mappings": [
-      {
-        "raw_title": "Data Analyst",
-        "canonical_role": "Analytics / BI Analyst",
-        "source": "rule",
-        "confidence": 0.95
-      },
-      {
-        "raw_title": "Software Engineering Intern",
-        "canonical_role": "Software Engineer",
-        "source": "rule",
-        "confidence": 0.95
-      },
-      {
-        "raw_title": "Machine Learning Intern",
-        "canonical_role": "Machine Learning Engineer",
-        "source": "llm",
-        "confidence": 0.9
-      },
-      {
-        "raw_title": "Machine Learning Research & Development Intern",
-        "canonical_role": "Research / Applied Scientist",
-        "source": "llm",
-        "confidence": 0.8
-      },
-      {
-        "raw_title": "Software Development Intern",
-        "canonical_role": "Software Engineer",
-        "source": "llm",
-        "confidence": 0.9
-      }
-    ]
-  }
+  "canonical_roles": [
+    "Business Intelligence Analyst",
+    "Data Engineering Specialist",
+    "Data Scientist",
+    "Machine Learning Engineer",
+    "Product Analytics Manager"
+  ],
+  "mappings": [
+    {
+      "canonical_role": "Data Scientist",
+      "confidence": 0.95,
+      "reasoning": "Comprehensive data science education, proven experience in analytics, forecasting, and statistical analysis with diverse technical skills spanning programming, visualization, and predictive modeling",
+      "source": "llm_resume_analysis"
+    },
+    {
+      "canonical_role": "Machine Learning Engineer",
+      "confidence": 0.9,
+      "reasoning": "Strong technical background in Python, data science, and machine learning with experience in TensorFlow, SciKit Learn, and statistical modeling across multiple industries",
+      "source": "llm_resume_analysis"
+    },
+    {
+      "canonical_role": "Business Intelligence Analyst",
+      "confidence": 0.85,
+      "reasoning": "Demonstrated expertise in creating dashboards, performing data analysis, and translating insights using tools like Tableau, PowerBI, and advanced statistical techniques",
+      "source": "llm_resume_analysis"
+    },
+    {
+      "canonical_role": "Data Engineering Specialist",
+      "confidence": 0.8,
+      "reasoning": "Comprehensive technical skills including ETL pipeline development, multiple programming languages, and database technologies like SQL Server and MongoDB",
+      "source": "llm_resume_analysis"
+    },
+    {
+      "canonical_role": "Product Analytics Manager",
+      "confidence": 0.75,
+      "reasoning": "Strong blend of technical skills and analytical capabilities, with experience deriving insights across retail and pharmaceutical sectors that could drive product strategy",
+      "source": "llm_resume_analysis"
+    }
+  ]
+}

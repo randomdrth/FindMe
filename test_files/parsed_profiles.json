@@ -1,62 +1,72 @@
 [
   {
-    "name": "Joemer R.",
+    "name": "Joemer R. Ramos",
     "company": "Google",
     "role": "Software Engineer",
-    "link": "https://www.linkedin.com/in/joemerramos"
+    "link": "https://www.linkedin.com/in/joemerramos",
+    "snippet": "My name is Joemer Ramos! I'm a software engineer by day and an aspiring tech influencer by night. I have two goals that I'm trying to achieve."
   },
   {
     "name": "Sagar Kumar",
     "company": "Google",
     "role": "Software Engineer",
-    "link": "https://in.linkedin.com/in/sagark0"
+    "link": "https://in.linkedin.com/in/sagark0",
+    "snippet": "Currently a Software Engineer at Google, I enjoy working on innovative solutions that make a difference. With 4 years of experience in full-stack development, I ..."
   },
   {
     "name": "Steven Inouye",
     "company": "Google",
     "role": "Software Engineer",
-    "link": "https://www.linkedin.com/in/stevenkinouye"
+    "link": "https://www.linkedin.com/in/stevenkinouye",
+    "snippet": "Steven Inouye. Google Software Engineer. Google University of Hawaii at Manoa. Mountain View, California, United States."
   },
   {
     "name": "Lee McKeeman",
     "company": "Google",
     "role": "Staff Software Engineer",
-    "link": "https://www.linkedin.com/in/lmckeeman"
+    "link": "https://www.linkedin.com/in/lmckeeman",
+    "snippet": "Experience \u00b7 Google Graphic. Staff Software Engineer. Google \u00b7 Meta Graphic. Software Engineer. Meta \u00b7 Amazon. 8 years 9 months \u00b7 Blackbaud (formerly Convio) ..."
   },
   {
     "name": "Adam Bender",
     "company": "Google",
     "role": "Principal Software Engineer",
-    "link": "https://www.linkedin.com/in/theadambender"
+    "link": "https://www.linkedin.com/in/theadambender",
+    "snippet": "Adam Bender. Principal Software Engineer at Google. Google University of Colorado Boulder. Santa Cruz, California, United ..."
   },
   {
     "name": "Dave Rensin",
     "company": "Google",
     "role": "Distinguished Software Engineer",
-    "link": "https://www.linkedin.com/in/drensin"
+    "link": "https://www.linkedin.com/in/drensin",
+    "snippet": "With 30 years of work experience in the tech industry, I am at Google, where I serve as a Distinguished Engineer and an adviser to the CFO on capital allocation ..."
   },
   {
     "name": "Stephen Koo",
     "company": "Google",
     "role": "Staff Software Engineer",
-    "link": "https://www.linkedin.com/in/stephenckoo"
+    "link": "https://www.linkedin.com/in/stephenckoo",
+    "snippet": "I'm a generalist software engineer with experience in everything from deep learning research to scaling backend services. I take pleasure in building ..."
   },
   {
     "name": "Robin Fintz",
     "company": "Google",
     "role": "Software Engineer",
-    "link": "https://www.linkedin.com/in/robinfintz"
+    "link": "https://www.linkedin.com/in/robinfintz",
+    "snippet": "I am constantly seeking to master new coding languages, technologies, and tools to develop quality software. I am a diligent and curious learner."
   },
   {
     "name": "Eric N.",
     "company": "Google",
     "role": "Software Engineer",
-    "link": "https://www.linkedin.com/in/eric-newcomer"
+    "link": "https://www.linkedin.com/in/eric-newcomer",
+    "snippet": "Software Engineer at Google | ML Infra \u00b7 Software Engineer at Google and Cal Poly SLO Computer Science Alum. \u00b7 Experience: Google \u00b7 Education: California ..."
   },
   {
     "name": "Samuel Greenfield",
     "company": "Google",
     "role": "Senior Staff Software Engineer",
-    "link": "https://www.linkedin.com/in/samgreenfield"
+    "link": "https://www.linkedin.com/in/samgreenfield",
+    "snippet": "Senior Staff Software Engineer at Google \u00b7 Passionate software engineering leader who transforms businesses while reducing toil and cost."
   }
 ]

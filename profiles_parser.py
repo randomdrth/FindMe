@@ -31,6 +31,7 @@ def llm_parse_profiles(organic_results: List[Dict[str, Any]]) -> List[Dict[str, 
     - company: The company they work for
     - role: Their job title/role
     - link: The URL to their profile
+    - snippet: Personal/professional details about the individual from the snippet field
 
     Only extracts information that can be reasonably inferred from the provided data.
     Leaves fields empty if information is not available.
@@ -68,6 +69,7 @@ You are parsing search results to extract structured profile information. For ea
 2. company: The company/organization they currently work for
 3. role: Their current job title or role
 4. link: The URL to their profile (use the link field if available)
+5. snippet: Personal and professional details about the individual from the snippet field. This should include relevant information about their background, experience, interests, or other notable details. If the snippet contains useful information, include it here. If the snippet is empty or not useful, leave as empty string.
 
 Important guidelines:
 - Only extract information that is clearly present or can be reasonably inferred from the provided data
@@ -78,6 +80,7 @@ Important guidelines:
 - Company and role information can often be found in the title or snippet
 - Be careful to distinguish between current and past companies/roles - prefer current information
 - The profile link could be from any platform (LinkedIn, personal website, company page, etc.) - extract it as-is
+- For snippet: Extract meaningful personal/professional details from the snippet field. This could include their background, experience, interests, achievements, or other relevant information. Clean it up if needed but preserve the key information.
 
 Return ONLY valid JSON in the following format (a JSON array, not an object):
 
@@ -86,7 +89,8 @@ Return ONLY valid JSON in the following format (a JSON array, not an object):
     "name": "<person's name or empty string>",
     "company": "<company name or empty string>",
     "role": "<job title/role or empty string>",
-    "link": "<profile URL or empty string>"
+    "link": "<profile URL or empty string>",
+    "snippet": "<personal/professional details from snippet or empty string>"
   }},
   ...
 ]
@@ -114,12 +118,24 @@ Search Results:
 
     # Validate and clean the results
     profiles: List[Dict[str, Any]] = []
-    for item in data:
+    for idx, item in enumerate(data):
+        # If LLM didn't include snippet, try to get it from original organic result
+        snippet_from_llm = item.get("snippet", "").strip() if isinstance(item.get("snippet"), str) else ""
+        
+        # Fallback: use original snippet if LLM didn't extract it or if it's empty
+        original_snippet = ""
+        if idx < len(organic_results):
+            original_snippet = organic_results[idx].get("snippet", "").strip()
+        
+        # Use LLM-extracted snippet if available and meaningful, otherwise use original
+        final_snippet = snippet_from_llm if snippet_from_llm else original_snippet
+        
         profile = {
             "name": item.get("name", "").strip() if isinstance(item.get("name"), str) else "",
             "company": item.get("company", "").strip() if isinstance(item.get("company"), str) else "",
             "role": item.get("role", "").strip() if isinstance(item.get("role"), str) else "",
             "link": item.get("link", "").strip() if isinstance(item.get("link"), str) else "",
+            "snippet": final_snippet,
         }
         profiles.append(profile)
 

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Joemer R.",
+    "company": "Google",
+    "role": "Software Engineer",
+    "link": "https://www.linkedin.com/in/joemerramos"
+  },
+  {
+    "name": "Sagar Kumar",
+    "company": "Google",
+    "role": "Software Engineer",
+    "link": "https://in.linkedin.com/in/sagark0"
+  },
+  {
+    "name": "Steven Inouye",
+    "company": "Google",
+    "role": "Software Engineer",
+    "link": "https://www.linkedin.com/in/stevenkinouye"
+  },
+  {
+    "name": "Lee McKeeman",
+    "company": "Google",
+    "role": "Staff Software Engineer",
+    "link": "https://www.linkedin.com/in/lmckeeman"
+  },
+  {
+    "name": "Adam Bender",
+    "company": "Google",
+    "role": "Principal Software Engineer",
+    "link": "https://www.linkedin.com/in/theadambender"
+  },
+  {
+    "name": "Dave Rensin",
+    "company": "Google",
+    "role": "Distinguished Software Engineer",
+    "link": "https://www.linkedin.com/in/drensin"
+  },
+  {
+    "name": "Stephen Koo",
+    "company": "Google",
+    "role": "Staff Software Engineer",
+    "link": "https://www.linkedin.com/in/stephenckoo"
+  },
+  {
+    "name": "Robin Fintz",
+    "company": "Google",
+    "role": "Software Engineer",
+    "link": "https://www.linkedin.com/in/robinfintz"
+  },
+  {
+    "name": "Eric N.",
+    "company": "Google",
+    "role": "Software Engineer",
+    "link": "https://www.linkedin.com/in/eric-newcomer"
+  },
+  {
+    "name": "Samuel Greenfield",
+    "company": "Google",
+    "role": "Senior Staff Software Engineer",
+    "link": "https://www.linkedin.com/in/samgreenfield"
+  }
+]

@@ -1,0 +1,185 @@
+{
+    "search_information": {
+        "query_displayed": "Google Software Engineer linkedin profile",
+        "organic_results_state": "Results for exact spelling"
+    },
+    "menu_items": [
+        {
+            "title": "Images",
+            "link": "https://www.google.com/search?q=Google+Software+Engineer+linkedin+profile&sca_esv=d44b221d688bac1f&gl=us&hl=en&gbv=1&tbm=isch&source=lnms&sa=X&ved=0ahUKEwjywMft6LORAxW19wIHHZlIOgEQ_AUIBigB",
+            "position": 1
+        },
+        {
+            "title": "Videos",
+            "link": "https://www.google.com/search?q=Google+Software+Engineer+linkedin+profile&sca_esv=d44b221d688bac1f&gl=us&hl=en&gbv=1&tbm=vid&source=lnms&sa=X&ved=0ahUKEwjywMft6LORAxW19wIHHZlIOgEQ_AUIBygC",
+            "position": 2
+        },
+        {
+            "title": "Books",
+            "link": "https://www.google.com/search?q=Google+Software+Engineer+linkedin+profile&sca_esv=d44b221d688bac1f&gl=us&hl=en&gbv=1&udm=36&source=lnms&sa=X&ved=0ahUKEwjywMft6LORAxW19wIHHZlIOgEQ_AUICCgD",
+            "position": 3
+        },
+        {
+            "title": "Maps",
+            "link": "https://www.google.com/url?q=http://maps.google.com/maps%3Fq%3DGoogle%2BSoftware%2BEngineer%2Blinkedin%2Bprofile%26gl%3Dus%26hl%3Den%26gbv%3D1%26um%3D1%26ie%3DUTF-8%26ved%3D1t:200713%26ictx%3D111&opi=89978449&sa=U&ved=0ahUKEwjywMft6LORAxW19wIHHZlIOgEQiaAMCAkoBA&usg=AOvVaw39KwP-wmuV2EmrY-QdakOc",
+            "position": 4
+        },
+        {
+            "title": "News",
+            "link": "https://www.google.com/search?q=Google+Software+Engineer+linkedin+profile&sca_esv=d44b221d688bac1f&gl=us&hl=en&gbv=1&tbm=nws&source=lnms&sa=X&ved=0ahUKEwjywMft6LORAxW19wIHHZlIOgEQ_AUICigF",
+            "position": 5
+        }
+    ],
+    "organic_results": [
+        {
+            "title": "Joemer R. - Software Engineer at Google | LinkedIn",
+            "displayed_link": "https://www.linkedin.com \u203a joemerramos",
+            "snippet": "My name is Joemer Ramos! I'm a software engineer by day and an aspiring tech influencer by night. I have two goals that I'm trying to achieve.",
+            "date": "",
+            "missing": [],
+            "link": "https://www.linkedin.com/in/joemerramos",
+            "favicon": "https://www.google.com/s2/favicons?domain=www.linkedin.com",
+            "rank": 1,
+            "page_rank": 1
+        },
+        {
+            "title": "Sagar Kumar - Software Engineer at Google | ex TCSer | LinkedIn",
+            "displayed_link": "https://in.linkedin.com \u203a sagark0",
+            "snippet": "Currently a Software Engineer at Google, I enjoy working on innovative solutions that make a difference. With 4 years of experience in full-stack development, I\u00a0...",
+            "date": "",
+            "missing": [],
+            "link": "https://in.linkedin.com/in/sagark0",
+            "favicon": "https://www.google.com/s2/favicons?domain=in.linkedin.com",
+            "rank": 2,
+            "page_rank": 2
+        },
+        {
+            "title": "Steven Inouye - Google Software Engineer - LinkedIn",
+            "displayed_link": "https://www.linkedin.com \u203a stevenkinouye",
+            "snippet": "Steven Inouye. Google Software Engineer. Google University of Hawaii at Manoa. Mountain View, California, United States.",
+            "date": "",
+            "missing": [],
+            "link": "https://www.linkedin.com/in/stevenkinouye",
+            "favicon": "https://www.google.com/s2/favicons?domain=www.linkedin.com",
+            "rank": 3,
+            "page_rank": 3
+        },
+        {
+            "title": "Lee McKeeman - Software Engineer * Good Person to ... - LinkedIn",
+            "displayed_link": "https://www.linkedin.com \u203a lmckeeman",
+            "snippet": "Experience \u00b7 Google Graphic. Staff Software Engineer. Google \u00b7 Meta Graphic. Software Engineer. Meta \u00b7 Amazon. 8 years 9 months \u00b7 Blackbaud (formerly Convio)\u00a0...",
+            "date": "",
+            "missing": [],
+            "link": "https://www.linkedin.com/in/lmckeeman",
+            "favicon": "https://www.google.com/s2/favicons?domain=www.linkedin.com",
+            "rank": 4,
+            "page_rank": 4
+        },
+        {
+            "title": "Adam Bender - Principal Software Engineer at Google | LinkedIn",
+            "displayed_link": "https://www.linkedin.com \u203a theadambender",
+            "snippet": "Adam Bender. Principal Software Engineer at Google. Google University of Colorado Boulder. Santa Cruz, California, United\u00a0...",
+            "date": "",
+            "missing": [],
+            "link": "https://www.linkedin.com/in/theadambender",
+            "favicon": "https://www.google.com/s2/favicons?domain=www.linkedin.com",
+            "rank": 5,
+            "page_rank": 5
+        },
+        {
+            "title": "Dave Rensin - Distinguished Software Engineer @ Google | LinkedIn",
+            "displayed_link": "https://www.linkedin.com \u203a drensin",
+            "snippet": "With 30 years of work experience in the tech industry, I am at Google, where I serve as a Distinguished Engineer and an adviser to the CFO on capital allocation\u00a0...",
+            "date": "",
+            "missing": [],
+            "link": "https://www.linkedin.com/in/drensin",
+            "favicon": "https://www.google.com/s2/favicons?domain=www.linkedin.com",
+            "rank": 6,
+            "page_rank": 6
+        },
+        {
+            "title": "Stephen Koo - Staff Software Engineer at Google | LinkedIn",
+            "displayed_link": "https://www.linkedin.com \u203a stephenckoo",
+            "snippet": "I'm a generalist software engineer with experience in everything from deep learning research to scaling backend services. I take pleasure in building\u00a0...",
+            "date": "",
+            "missing": [],
+            "link": "https://www.linkedin.com/in/stephenckoo",
+            "favicon": "https://www.google.com/s2/favicons?domain=www.linkedin.com",
+            "rank": 7,
+            "page_rank": 7
+        },
+        {
+            "title": "Robin Fintz - Software Engineer at Google | University of Florida ...",
+            "displayed_link": "https://www.linkedin.com \u203a robinfintz",
+            "snippet": "I am constantly seeking to master new coding languages, technologies, and tools to develop quality software. I am a diligent and curious learner.",
+            "date": "",
+            "missing": [],
+            "link": "https://www.linkedin.com/in/robinfintz",
+            "favicon": "https://www.google.com/s2/favicons?domain=www.linkedin.com",
+            "rank": 8,
+            "page_rank": 8
+        },
+        {
+            "title": "Eric N. - Software Engineer at Google | ML Infra - LinkedIn",
+            "displayed_link": "https://www.linkedin.com \u203a eric-newcomer",
+            "snippet": "Software Engineer at Google | ML Infra \u00b7 Software Engineer at Google and Cal Poly SLO Computer Science Alum. \u00b7 Experience: Google \u00b7 Education: California\u00a0...",
+            "date": "",
+            "missing": [],
+            "link": "https://www.linkedin.com/in/eric-newcomer",
+            "favicon": "https://www.google.com/s2/favicons?domain=www.linkedin.com",
+            "rank": 9,
+            "page_rank": 9
+        },
+        {
+            "title": "Samuel Greenfield - Senior Staff Software Engineer at Google",
+            "displayed_link": "https://www.linkedin.com \u203a samgreenfield",
+            "snippet": "Senior Staff Software Engineer at Google \u00b7 Passionate software engineering leader who transforms businesses while reducing toil and cost.",
+            "date": "",
+            "missing": [],
+            "link": "https://www.linkedin.com/in/samgreenfield",
+            "favicon": "https://www.google.com/s2/favicons?domain=www.linkedin.com",
+            "rank": 10,
+            "page_rank": 10
+        }
+    ],
+    "relatedSearches": [
+        {
+            "query": "Google software engineer linkedin profile resume",
+            "link": "https://google.com/search?gl=us&q=Google+software+engineer+linkedin+profile+resume"
+        },
+        {
+            "query": "Google linkedin profile",
+            "link": "https://google.com/search?gl=us&q=Google+linkedin+profile"
+        },
+        {
+            "query": "Software engineer YouTube linkedin",
+            "link": "https://google.com/search?gl=us&q=Software+engineer+YouTube+linkedin"
+        },
+        {
+            "query": "Google Employee LinkedIn",
+            "link": "https://google.com/search?gl=us&q=Google+Employee+LinkedIn"
+        },
+        {
+            "query": "Ricky google linkedin",
+            "link": "https://google.com/search?gl=us&q=Ricky+google+linkedin"
+        },
+        {
+            "query": "Pinterest Software Engineer linkedin",
+            "link": "https://google.com/search?gl=us&q=Pinterest+Software+Engineer+linkedin"
+        },
+        {
+            "query": "Software engineer Google nyc",
+            "link": "https://google.com/search?gl=us&q=Software+engineer+Google+nyc"
+        },
+        {
+            "query": "Software Engineer at Meta linkedin",
+            "link": "https://google.com/search?gl=us&q=Software+Engineer+at+Meta+linkedin"
+        }
+    ],
+    "pagination": {
+        "page_no": {}
+    },
+    "scrapingdog_pagination": {
+        "page_no": {}
+    }
+}

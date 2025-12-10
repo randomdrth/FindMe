@@ -2,13 +2,12 @@ import os
 import json
 import argparse
 import logging
-from typing import List, Dict, Any, Optional, Tuple, Union
+from typing import List, Dict, Any
 
 from dotenv import load_dotenv
 from anthropic import Anthropic
 
 # setup
-
 load_dotenv(".venv/.env")
 
 logging.basicConfig(
@@ -22,152 +21,15 @@ if not CLAUDE_API_KEY:
 
 client = Anthropic(api_key=CLAUDE_API_KEY)
 
-# roles & rule patterns
-
-CANONICAL_ROLES: List[str] = [
-    "Data Scientist",
-    "Machine Learning Engineer",
-    "Software Engineer",
-    "Data Engineer",
-    "Analytics / BI Analyst",
-    "Research / Applied Scientist",
-    "Product Manager",
-    "Quant / Trading",
-    "DevOps / MLOps Engineer",
-    "Security Engineer",
-    "Other",
-]
-
-# simple substring rules for clear matches + 
-# lowercased substrings → canonical role
-RULE_KEYWORDS: Dict[str, List[str]] = {
-    "Data Scientist": [
-        "data scientist",
-        "data science",
-        "ml scientist",
-        "ai scientist",
-        "research data scientist",
-    ],
-    "Machine Learning Engineer": [
-        "machine learning engineer",
-        "ml engineer",
-        "ai engineer",
-        "applied scientist",
-        "deep learning engineer",
-    ],
-    "Software Engineer": [
-        "software engineer",
-        "swe",
-        "backend engineer",
-        "front end engineer",
-        "frontend engineer",
-        "full stack engineer",
-        "fullstack engineer",
-    ],
-    "Data Engineer": [
-        "data engineer",
-        "etl engineer",
-        "analytics engineer",
-    ],
-    "Analytics / BI Analyst": [
-        "data analyst",
-        "business analyst",
-        "bi analyst",
-        "business intelligence",
-        "analytics engineer",
-        "analytics specialist",
-    ],
-    "Research / Applied Scientist": [
-        "research scientist",
-        "research engineer",
-        "research associate",
-        "ai researcher",
-        "ml researcher",
-    ],
-    "Product Manager": [
-        "product manager",
-        "product management",
-        "pm -",
-        "product owner",
-    ],
-    "Quant / Trading": [
-        "quantitative",
-        "quant researcher",
-        "quant research",
-        "trader",
-        "trading",
-        "portfolio analyst",
-    ],
-    "DevOps / MLOps Engineer": [
-        "devops",
-        "site reliability engineer",
-        "sre",
-        "mlops",
-        "platform engineer",
-        "infrastructure engineer",
-    ],
-    "Security Engineer": [
-        "security engineer",
-        "application security",
-        "appsec",
-        "infosec",
-        "security analyst",
-    ],
-}
-
-# priority ordering if multiple rules fire
-ROLE_PRIORITY: List[str] = [
-    "Machine Learning Engineer",
-    "Data Scientist",
-    "Research / Applied Scientist",
-    "Quant / Trading",
-    "Software Engineer",
-    "Data Engineer",
-    "Analytics / BI Analyst",
-    "DevOps / MLOps Engineer",
-    "Security Engineer",
-    "Product Manager",
-]
-
-
-# rule-based matcher
-
-def rule_match_title(title: str) -> Tuple[Optional[str], float]:
-    """
-    Try to match a title using simple keyword rules.
-
-    Returns (canonical_role, confidence).
-    If no match, returns (None, 0.0).
-    """
-    t = title.lower()
-    matched_roles = []
-
-    for role, keywords in RULE_KEYWORDS.items():
-        for kw in keywords:
-            if kw in t:
-                matched_roles.append(role)
-                break  # no need to check more keywords for this role
-
-    if not matched_roles:
-        return None, 0.0
-
-    # if there are multiple matches, pick the one with highest priority
-    matched_roles = sorted(
-        matched_roles,
-        key=lambda r: ROLE_PRIORITY.index(r) if r in ROLE_PRIORITY else len(ROLE_PRIORITY),
-    )
-    chosen = matched_roles[0]
-    confidence = 0.95  # heuristic; could be tuned
-
-    return chosen, confidence
-
-
 # llm-based role generator from full resume
 
 def llm_generate_roles_from_resume(resume_data: Dict[str, Any]) -> List[Dict[str, Any]]:
     """
     Use Claude to analyze the full resume (skills, education, experience) and suggest
-    canonical roles the person could pursue based on their capabilities.
+    roles the person could pursue based on their capabilities.
+
+    The LLM is not restricted to any predefined list of roles and can suggest any role
+    that fits the person's profile, including niche or emerging roles.
 
     Returns a list of role suggestions:
     [
@@ -212,7 +74,9 @@ Consider their:
 
 Think creatively and broadly about what roles this person could excel in. Don't limit yourself to their past job titles - think about what they COULD do based on their capabilities, skills, and potential. Consider roles they might not have held yet but would be well-suited for.
 
-Suggest specific, realistic job roles (e.g., "Machine Learning Engineer", "Data Scientist", "Product Manager", "Business Intelligence Analyst", etc.). Rank them by how well their profile matches and how realistic the transition would be.
+Suggest specific, realistic job roles that match their profile. You are NOT restricted to any predefined list of roles - suggest ANY role that fits their skills, experience, and potential, regardless of whether it's a common role or something more specialized. Examples might include roles like "Machine Learning Engineer", "Data Scientist", "Product Manager", "Business Intelligence Analyst", but feel free to suggest any role that fits - including niche roles, emerging roles, or roles from any industry or domain.
+
+Rank suggestions by how well their profile matches and how realistic the transition would be.
 
 Return ONLY valid JSON in the following format (a list, not an object):
 
@@ -235,7 +99,7 @@ Education:
 Experience:
 {experience_text}
 
-Analyze this person's full profile creatively and suggest roles they could pursue - think beyond their past titles.
+Analyze this person's full profile creatively and suggest roles they could pursue - think beyond their past titles and any predefined role lists.
 """
 
     resp = client.messages.create(
@@ -285,18 +149,19 @@ Analyze this person's full profile creatively and suggest roles they could pursu
 
 # main rolegenerator logic
 
-def generate_roles(resume_data: Union[List[str], Dict[str, Any]]) -> Dict[str, Any]:
+def generate_roles(resume_data: Dict[str, Any]) -> Dict[str, Any]:
     """
     RoleGeneratorAgent that analyzes full resume to suggest roles based on capabilities.
 
-    Accepts either:
-    - A list of job titles: ["Data Scientist", "ML Engineer", ...] (legacy support)
-    - A full resume JSON dict with skills, education, and experience (preferred)
+    Accepts a full resume JSON dict with skills, education, and experience.
 
-    For resume JSON:
     1. Analyzes skills, education, and work experience descriptions
-    2. Uses LLM to suggest canonical roles based on capabilities (not just past titles)
+    2. Uses LLM to suggest roles based on capabilities (not restricted to any predefined list)
     3. Returns roles ranked by confidence with reasoning
+
+    Args:
+        resume_data: Dictionary containing resume data with at least one of:
+                    'skills', 'experience', or 'education'
 
     Returns:
        {
@@ -312,56 +177,14 @@ def generate_roles(resume_data: Union[List[str], Dict[str, Any]]) -> Dict[str, A
          ]
        }
     """
-    # Handle both list (legacy) and dict (preferred) formats
-    if isinstance(resume_data, dict):
-        # Full resume analysis - generate roles based on capabilities
-        if not resume_data.get("skills") and not resume_data.get("experience") and not resume_data.get("education"):
-            raise ValueError("Resume JSON must contain at least one of: 'skills', 'experience', or 'education'.")
-        
-        # Generate roles from full resume analysis
-        mappings = llm_generate_roles_from_resume(resume_data)
-        
-    elif isinstance(resume_data, list):
-        # Legacy mode: treat as list of titles (for backward compatibility)
-        logging.warning("Using legacy title-based mode. For better results, pass full resume JSON.")
-        extracted_titles = resume_data
-        mappings: List[Dict[str, Any]] = []
-        unresolved_titles: List[str] = []
-
-        # Rule-based pass
-        for title in extracted_titles:
-            title_clean = title.strip()
-            if not title_clean:
-                continue
-
-            role, conf = rule_match_title(title_clean)
-            if role is None:
-                unresolved_titles.append(title_clean)
-            else:
-                mappings.append(
-                    {
-                        "canonical_role": role,
-                        "confidence": conf,
-                        "source": "rule",
-                        "reasoning": f"Matched title: {title_clean}",
-                    }
-                )
-
-        # LLM-based pass for unresolved titles (if needed)
-        if unresolved_titles:
-            # For legacy mode, we'd need to keep the old llm_map_titles function
-            # But since we're focusing on resume analysis, we'll just use rule-based
-            for title in unresolved_titles:
-                mappings.append(
-                    {
-                        "canonical_role": "Other",
-                        "confidence": 0.5,
-                        "source": "rule_fallback",
-                        "reasoning": f"Could not match title: {title}",
-                    }
-                )
-    else:
-        raise TypeError("resume_data must be either a list of titles or a dict with resume data.")
+    if not isinstance(resume_data, dict):
+        raise TypeError("resume_data must be a dict with resume data (skills, education, experience).")
+    
+    if not resume_data.get("skills") and not resume_data.get("experience") and not resume_data.get("education"):
+        raise ValueError("Resume JSON must contain at least one of: 'skills', 'experience', or 'education'.")
+    
+    # Generate roles from full resume analysis
+    mappings = llm_generate_roles_from_resume(resume_data)
 
     # Aggregate canonical roles (sort by confidence, then alphabetically)
     canonical_set = {
@@ -383,31 +206,19 @@ def generate_roles(resume_data: Union[List[str], Dict[str, Any]]) -> Dict[str, A
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Generate canonical roles based on full resume analysis (skills, education, experience)."
-    )
-    parser.add_argument(
-        "--titles",
-        nargs="+",
-        help="[Legacy] Job titles to classify. For better results, use --input_json with full resume.",
+        description="Generate role suggestions based on full resume analysis (skills, education, experience)."
     )
     parser.add_argument(
         "--input_json",
         type=str,
-        default=None,
+        required=True,
         help="Path to full resume JSON file with skills, education, and experience.",
     )
     args = parser.parse_args()
 
-    if args.titles:
-        # Pass list of titles directly
-        result = generate_roles(args.titles)
-    elif args.input_json:
-        # Load full JSON and pass it - function will extract extracted_titles
-        with open(args.input_json, "r", encoding="utf-8") as f:
-            resume_json = json.load(f)
-        result = generate_roles(resume_json)
-    else:
-        raise SystemExit("Provide either --titles or --input_json.")
+    with open(args.input_json, "r", encoding="utf-8") as f:
+        resume_json = json.load(f)
+    result = generate_roles(resume_json)
 
     print(json.dumps(result, indent=2))
 
@@ -415,6 +226,5 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-### Usage examples:
+### Usage example:
 ### python role_generator.py --input_json test_resume.json
-### python role_generator.py --titles "Data Scientist" "ML Engineer"  # Legacy mode

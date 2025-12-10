@@ -1,40 +1,47 @@
 {
   "canonical_roles": [
+    "AI Strategy Consultant",
     "Business Intelligence Analyst",
-    "Data Engineering Specialist",
     "Data Scientist",
     "Machine Learning Engineer",
+    "Predictive Analytics Specialist",
     "Product Analytics Manager"
   ],
   "mappings": [
     {
       "canonical_role": "Data Scientist",
       "confidence": 0.95,
-      "reasoning": "Comprehensive data science education, proven experience in analytics, forecasting, and statistical analysis with diverse technical skills spanning programming, visualization, and predictive modeling",
+      "reasoning": "Comprehensive data science education, extensive analytics experience across multiple domains, and proficiency in statistical modeling, programming, and visualization tools",
       "source": "llm_resume_analysis"
     },
     {
       "canonical_role": "Machine Learning Engineer",
       "confidence": 0.9,
-      "reasoning": "Strong technical background in Python, data science, and machine learning with experience in TensorFlow, SciKit Learn, and statistical modeling across multiple industries",
+      "reasoning": "Strong technical skills in Python, TensorFlow, and data science tools, with demonstrated experience in predictive modeling and forecasting from retail analytics background",
       "source": "llm_resume_analysis"
     },
     {
       "canonical_role": "Business Intelligence Analyst",
       "confidence": 0.85,
-      "reasoning": "Demonstrated expertise in creating dashboards, performing data analysis, and translating insights using tools like Tableau, PowerBI, and advanced statistical techniques",
+      "reasoning": "Advanced skills in data visualization tools like Tableau and PowerBI, combined with strong analytical and statistical modeling capabilities",
       "source": "llm_resume_analysis"
     },
     {
-      "canonical_role": "Data Engineering Specialist",
+      "canonical_role": "Predictive Analytics Specialist",
       "confidence": 0.8,
-      "reasoning": "Comprehensive technical skills including ETL pipeline development, multiple programming languages, and database technologies like SQL Server and MongoDB",
+      "reasoning": "Strong background in forecasting, statistical modeling, and machine learning techniques with practical experience in retail and pharmaceutical domains",
       "source": "llm_resume_analysis"
     },
     {
       "canonical_role": "Product Analytics Manager",
       "confidence": 0.75,
-      "reasoning": "Strong blend of technical skills and analytical capabilities, with experience deriving insights across retail and pharmaceutical sectors that could drive product strategy",
+      "reasoning": "Experience combining technical skills with strategic analysis, demonstrated ability to create data-driven insights and dashboards across different business domains",
+      "source": "llm_resume_analysis"
+    },
+    {
+      "canonical_role": "AI Strategy Consultant",
+      "confidence": 0.7,
+      "reasoning": "Broad technical skills, experience in multiple industries, and ability to translate complex data insights into strategic recommendations",
       "source": "llm_resume_analysis"
     }
   ]

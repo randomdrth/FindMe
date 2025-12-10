@@ -227,4 +227,4 @@ if __name__ == "__main__":
     main()
 
 ### Usage example:
-### python role_generator.py --input_json test_resume.json
+### python role_generator.py --input_json "./test_files/test_resume.json"

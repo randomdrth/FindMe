@@ -372,8 +372,7 @@ def run_crew_pipeline(
         else:
             logging.warning(f"Task {i} has no executor function, skipping")
     
-    # Extract results from context
-    context = crew.context
+    # Extract results from context (context was returned from create_findme_crew)
     results = {
         "resume_data": context.get("resume_data"),
         "job_titles": context.get("job_titles", []),

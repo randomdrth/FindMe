@@ -1,7 +1,12 @@
+import os
 import requests
 import json
+from dotenv import load_dotenv
 
-API_KEY = "69330f40e99586fef21453c9"
+load_dotenv(".venv/.env")
+
+# ScrapingDog API configuration - optional, falls back to None if not set
+API_KEY = os.getenv("SCRAPINGDOG_API_KEY")
 URL = "https://api.scrapingdog.com/google/"
 
 def search_positions(title, season, role, year, output_file="positions_query_result.json"):
@@ -15,7 +20,14 @@ def search_positions(title, season, role, year, output_file="positions_query_res
         role (str)
         year (int or str)
         output_file (str or None): name of the JSON file to write, or None to skip file writing
+    
+    Returns:
+        JSON data if successful, None if API key is missing or request fails
     """
+    if not API_KEY:
+        import logging
+        logging.warning("SCRAPINGDOG_API_KEY not set. Skipping position search.")
+        return None
 
     query = f"{title} {season} {role} position {year}"
 

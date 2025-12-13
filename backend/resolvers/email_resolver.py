@@ -16,8 +16,8 @@ logging.basicConfig(
     format="[%(levelname)s] %(message)s",
 )
 
-# ScrapingDog API configuration
-SCRAPINGDOG_API_KEY = os.getenv("SCRAPINGDOG_API_KEY", "69331bc63ef4064feb361ad0")
+# ScrapingDog API configuration - optional, only used when search_online_emails=True
+SCRAPINGDOG_API_KEY = os.getenv("SCRAPINGDOG_API_KEY")
 SCRAPINGDOG_URL = "https://api.scrapingdog.com/google"
 
 
@@ -175,6 +175,10 @@ def scrape_email_google(full_name: str, company: str) -> Optional[str]:
     Returns:
         Email address if found, None otherwise
     """
+    if not SCRAPINGDOG_API_KEY:
+        logging.warning("SCRAPINGDOG_API_KEY not set. Cannot search for emails online.")
+        return None
+    
     query = f"{full_name} {company} email"
     params = {
         "api_key": SCRAPINGDOG_API_KEY,
@@ -235,17 +239,20 @@ def resolve_email(
             "email_selected": existing_email,
         }
     
-    # Priority 2: Search online via ScrapingDog
+    # Priority 2: Search online via ScrapingDog (only if API key is available)
     if search_online:
-        scraped_email = scrape_email_google(name, company_name)
-        if scraped_email:
-            logging.info(f"Found email via ScrapingDog for {name}: {scraped_email}")
-            return {
-                "email_source": "scrapingdog_google",
-                "email_candidates": [scraped_email],
-                "email_selected": scraped_email,
-            }
-        logging.info(f"ScrapingDog search did not find email for {name}, falling back to permutations.")
+        if not SCRAPINGDOG_API_KEY:
+            logging.warning("SCRAPINGDOG_API_KEY not set. Skipping online email search.")
+        else:
+            scraped_email = scrape_email_google(name, company_name)
+            if scraped_email:
+                logging.info(f"Found email via ScrapingDog for {name}: {scraped_email}")
+                return {
+                    "email_source": "scrapingdog_google",
+                    "email_candidates": [scraped_email],
+                    "email_selected": scraped_email,
+                }
+            logging.info(f"ScrapingDog search did not find email for {name}, falling back to permutations.")
     
     # Priority 3: Generate email permutations
     if not name:

@@ -153,7 +153,8 @@ with no additional commentary or formatting:
       "end_date": string or null
     }}
   ],
-  "certifications": [string]
+  "certifications": [string],
+  "seniority_level": string or null
 }}
 
 Resume text:
@@ -217,17 +218,26 @@ def to_canonical(parsed: Dict[str, Any]) -> Dict[str, Any]:
         logging.warning("Education field is not a list; coercing to empty list.")
         education = []
 
+    # Extract seniority level from parsed resume
+    seniority_level = parsed.get("seniority_level")
+    if seniority_level and isinstance(seniority_level, str):
+        seniority_level = seniority_level.strip()
+    else:
+        seniority_level = None
+
     canonical = {
         "skills": skills,
         "experience": experience,
         "extracted_titles": extracted_titles,
         "education": education,
+        "seniority_level": seniority_level,
     }
 
     logging.info(
         f"Canonical resume created with "
         f"{len(skills)} skills, {len(experience)} experiences, "
-        f"{len(extracted_titles)} extracted titles, {len(education)} education entries."
+        f"{len(extracted_titles)} extracted titles, {len(education)} education entries, "
+        f"seniority_level: {seniority_level}."
     )
 
     return canonical

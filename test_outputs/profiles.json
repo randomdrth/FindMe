@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Suyi Tu",
+    "company": "Indeed.com",
+    "role": "Principal Data Scientist",
+    "link": "https://www.linkedin.com/in/suyitu",
+    "snippet": "Served as the tech lead for a team of 10 data scientists. Indeed Graphic. Principal Data Scientist, Metadata and Taxonomy. Indeed. Jul 2023 - Jun 2024 1 year.",
+    "target_job": {
+      "company_name": "Indeed",
+      "role_title": "Data Scientist",
+      "department": "Data Science",
+      "required_skills": [],
+      "seniority": "Entry-level",
+      "role_summary": "Graduate-level data science job opportunities across various seniority levels, including junior and senior positions."
+    }
+  },
+  {
+    "name": "Julian Bishop",
+    "company": "Indeed.com",
+    "role": "Senior Data Scientist",
+    "link": "https://www.linkedin.com/in/julian-bishop-89a412233",
+    "snippet": "My tenure at Indeed.com has evolved from Full Stack Software Engineer (Python stack) to Senior Data Scientist. My background in AI and machine learning",
+    "target_job": {
+      "company_name": "Indeed",
+      "role_title": "Data Scientist",
+      "department": "Data Science",
+      "required_skills": [],
+      "seniority": "Entry-level",
+      "role_summary": "Graduate-level data science job opportunities across various seniority levels, including junior and senior positions."
+    }
+  },
+  {
+    "name": "Jay Swinney",
+    "company": "Indeed.com",
+    "role": "Staff Data Scientist",
+    "link": "https://www.linkedin.com/in/jay-swinney-a5560614",
+    "snippet": "Jay Swinney. Staff Data Scientist at Indeed.com. Indeed Northwestern University. Austin, Texas, United States.",
+    "target_job": {
+      "company_name": "Indeed",
+      "role_title": "Data Scientist",
+      "department": "Data Science",
+      "required_skills": [],
+      "seniority": "Entry-level",
+      "role_summary": "Graduate-level data science job opportunities across various seniority levels, including junior and senior positions."
+    }
+  }
+]

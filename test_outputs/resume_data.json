@@ -1,0 +1,59 @@
+{
+  "skills": [
+    "Python",
+    "Java",
+    "SQL",
+    "JavaScript",
+    "HTML",
+    "CSS",
+    "R",
+    "SQL Server",
+    "SciKit Learn",
+    "React",
+    "D3",
+    "Tableau",
+    "MongoDB",
+    "Axure",
+    "Node.js",
+    "PowerBI",
+    "DBT",
+    "Seaborn",
+    "GGplot2"
+  ],
+  "experience": [
+    {
+      "title": "Software Developer - Retail Analytics",
+      "company": "Carrefour, Majid Al Futtaim Group",
+      "start_date": "June 2023",
+      "end_date": "September 2023",
+      "description": "Developed ETL data pipelines, used Pandas and SciPy for data analysis, leveraged TensorFlow for store replenishment forecasting"
+    },
+    {
+      "title": "Intern - Strategy & Analytics",
+      "company": "Carrefour, Majid Al Futtaim Group",
+      "start_date": "July 2022",
+      "end_date": "September 2022",
+      "description": "Analyzed store NPS, created Tableau dashboards, conducted regression analyses"
+    },
+    {
+      "title": "Intern - Analytics, Insights & Forecasting",
+      "company": "Boehringer Ingelheim",
+      "start_date": "July 2019",
+      "end_date": "September 2019",
+      "description": "Conducted market analyses, performed statistical modeling, created data-driven pitch decks"
+    }
+  ],
+  "extracted_titles": [
+    "Intern - Analytics, Insights & Forecasting",
+    "Intern - Strategy & Analytics",
+    "Software Developer - Retail Analytics"
+  ],
+  "education": [
+    {
+      "degree": "BSc in Informatics and Data Science",
+      "institution": "University of Washington Seattle",
+      "start_date": "September 2020",
+      "end_date": "June 2024"
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+[
+  {
+    "company_name": "Indeed",
+    "role_title": "Data Scientist",
+    "department": "Data Science",
+    "required_skills": [],
+    "seniority": "Entry-level",
+    "role_summary": "Graduate-level data science job opportunities across various seniority levels, including junior and senior positions."
+  },
+  {
+    "company_name": "",
+    "role_title": "Data Scientist",
+    "department": "Data Science",
+    "required_skills": [],
+    "seniority": "",
+    "role_summary": "Projected strong job growth in data science field with significant job openings expected between 2024-2034."
+  },
+  {
+    "company_name": "",
+    "role_title": "Data Scientist",
+    "department": "Data Analytics",
+    "required_skills": [],
+    "seniority": "",
+    "role_summary": "Role involves analyzing revenue and category performance in non-US markets, developing insights, and building reporting tools."
+  },
+  {
+    "company_name": "JPMorgan Chase & Co.",
+    "role_title": "Data Scientist",
+    "department": "Data Analytics",
+    "required_skills": [
+      "AI",
+      "Machine Learning"
+    ],
+    "seniority": "Intern",
+    "role_summary": "Internship and full-time opportunities in AI and Machine Learning data analytics roles."
+  },
+  {
+    "company_name": "Tredence",
+    "role_title": "Data Scientist",
+    "department": "Data Science",
+    "required_skills": [
+      "AI",
+      "Analytics"
+    ],
+    "seniority": "",
+    "role_summary": "Exploring top-paying data science roles in AI and analytics for 2025."
+  },
+  {
+    "company_name": "",
+    "role_title": "Data Scientist",
+    "department": "Data Science",
+    "required_skills": [
+      "Software Engineering",
+      "Probability",
+      "Statistics"
+    ],
+    "seniority": "",
+    "role_summary": "Discussion about the career viability of data science, emphasizing technical skills like software engineering and statistical knowledge."
+  },
+  {
+    "company_name": "ZipRecruiter",
+    "role_title": "Data Scientist",
+    "department": "Data Science",
+    "required_skills": [],
+    "seniority": "Entry-level",
+    "role_summary": "Graduate-level data science job opportunities in New York with multiple openings."
+  },
+  {
+    "company_name": "Capital One",
+    "role_title": "Data Scientist",
+    "department": "Data Science",
+    "required_skills": [
+      "AI"
+    ],
+    "seniority": "Senior",
+    "role_summary": "Senior and principal-level data science roles focused on AI foundations at Capital One."
+  },
+  {
+    "company_name": "USDSI",
+    "role_title": "Data Scientist",
+    "department": "Data Science",
+    "required_skills": [
+      "Analytics"
+    ],
+    "seniority": "",
+    "role_summary": "Overview of data science career prospects for 2025, highlighting the growing importance of analytics in organizations."
+  },
+  {
+    "company_name": "Amazon",
+    "role_title": "Data Scientist",
+    "department": "Data Science",
+    "required_skills": [
+      "Machine Learning"
+    ],
+    "seniority": "",
+    "role_summary": "Data science roles involving challenging projects with large-scale data, defining metrics, building tools, and working on machine learning initiatives."
+  },
+  {
+    "company_name": "Indeed",
+    "role_title": "Business Intelligence Analyst",
+    "department": "Analytics",
+    "required_skills": [
+      "Business Analysis",
+      "Reporting"
+    ],
+    "seniority": "",
+    "role_summary": "Role involves analyzing business data and preparing reports across various business intelligence functions."
+  },
+  {
+    "company_name": "LinkedIn",
+    "role_title": "Business Intelligence Analyst",
+    "department": "Analytics",
+    "required_skills": [
+      "Professional Networking"
+    ],
+    "seniority": "",
+    "role_summary": "Job opportunities for Business Intelligence Analysts across the United States, focusing on professional networking and job placement."
+  },
+  {
+    "company_name": "",
+    "role_title": "Business Intelligence Analyst",
+    "department": "Analytics",
+    "required_skills": [],
+    "seniority": "",
+    "role_summary": "Overview of Business Intelligence career prospects and trends in 2025."
+  },
+  {
+    "company_name": "Built In",
+    "role_title": "Business Intelligence",
+    "department": "Analytics",
+    "required_skills": [
+      "Data Science",
+      "Revenue Operations"
+    ],
+    "seniority": "Executive",
+    "role_summary": "Business Intelligence roles in New York City, including executive and director-level positions in data analytics and operations."
+  },
+  {
+    "company_name": "ZipRecruiter",
+    "role_title": "Business Intelligence Analyst",
+    "department": "Analytics",
+    "required_skills": [
+      "Data Analytics",
+      "SAP Functional Analysis"
+    ],
+    "seniority": "",
+    "role_summary": "Compilation of high-paying Business Intelligence Analyst jobs with potential earnings up to $192k per year."
+  },
+  {
+    "company_name": "",
+    "role_title": "Business Intelligence Analyst",
+    "department": "Analytics",
+    "required_skills": [],
+    "seniority": "",
+    "role_summary": "Career guide for becoming a Business Intelligence Analyst in 2025, with average salary information."
+  },
+  {
+    "company_name": "Robert Half",
+    "role_title": "Business Intelligence Analyst",
+    "department": "Analytics",
+    "required_skills": [],
+    "seniority": "",
+    "role_summary": "Job search platform offering full-time, freelance, and temporary Business Intelligence Analyst positions."
+  },
+  {
+    "company_name": "O*NET",
+    "role_title": "Business Intelligence Analyst",
+    "department": "Analytics",
+    "required_skills": [
+      "Data Pattern Analysis"
+    ],
+    "seniority": "",
+    "role_summary": "Occupational overview of Business Intelligence Analysts, focusing on methods for identifying data patterns and trends."
+  },
+  {
+    "company_name": "",
+    "role_title": "Business Intelligence Analyst",
+    "department": "Analytics",
+    "required_skills": [],
+    "seniority": "",
+    "role_summary": "Career guidance highlighting the benefits and opportunities of becoming a Business Intelligence Analyst in 2025."
+  },
+  {
+    "company_name": "Built In",
+    "role_title": "Business Intelligence",
+    "department": "Analytics",
+    "required_skills": [
+      "Data Science",
+      "Revenue Operations"
+    ],
+    "seniority": "Executive",
+    "role_summary": "Overview of top Business Intelligence jobs, including executive and director-level positions in analytics and operations."
+  },
+  {
+    "company_name": "LinkedIn",
+    "role_title": "Machine Learning Engineer",
+    "department": "Engineering",
+    "required_skills": [
+      "Machine Learning"
+    ],
+    "seniority": "",
+    "role_summary": "Job listing for Machine Learning Engineers across the United States with opportunities to leverage professional networks."
+  },
+  {
+    "company_name": "",
+    "role_title": "",
+    "department": "",
+    "required_skills": [
+      "Machine Learning",
+      "MLOps",
+      "Data Pipelines"
+    ],
+    "seniority": "",
+    "role_summary": "Discussion about the potential of machine learning careers in 2025, highlighting emerging specialization areas."
+  },
+  {
+    "company_name": "Indeed",
+    "role_title": "Machine Learning Engineer",
+    "department": "Engineering",
+    "required_skills": [
+      "Machine Learning"
+    ],
+    "seniority": "",
+    "role_summary": "Job platform offering multiple Machine Learning Engineer positions for 2025."
+  },
+  {
+    "company_name": "Built In NYC",
+    "role_title": "Machine Learning",
+    "department": "Data Analytics",
+    "required_skills": [
+      "Machine Learning"
+    ],
+    "seniority": "",
+    "role_summary": "Job search platform for Machine Learning roles in New York City."
+  },
+  {
+    "company_name": "Built In Seattle",
+    "role_title": "Machine Learning Engineer",
+    "department": "Data Analytics",
+    "required_skills": [
+      "Machine Learning",
+      "Deep Learning",
+      "Data Engineering",
+      "Cloud Engineering"
+    ],
+    "seniority": "Senior",
+    "role_summary": "Senior-level Machine Learning Engineering opportunities in Seattle with various specialized roles."
+  },
+  {
+    "company_name": "GM",
+    "role_title": "Machine Learning Engineer",
+    "department": "AI Research",
+    "required_skills": [
+      "AI",
+      "Machine Learning"
+    ],
+    "seniority": "Early Career",
+    "role_summary": "Early career role developing end-to-end AI/ML systems for complex problem-solving."
+  },
+  {
+    "company_name": "Meta",
+    "role_title": "Software Engineer, Machine Learning",
+    "department": "Engineering",
+    "required_skills": [
+      "Machine Learning",
+      "Software Engineering"
+    ],
+    "seniority": "",
+    "role_summary": "Engineering role focused on building innovative products using machine learning technologies."
+  },
+  {
+    "company_name": "Built In",
+    "role_title": "Machine Learning",
+    "department": "Data Analytics",
+    "required_skills": [
+      "Machine Learning"
+    ],
+    "seniority": "",
+    "role_summary": "General job search platform for Machine Learning roles across various companies."
+  },
+  {
+    "company_name": "Apple",
+    "role_title": "Machine Learning Research Engineer",
+    "department": "Machine Learning and AI",
+    "required_skills": [
+      "Machine Learning",
+      "LLM",
+      "Research"
+    ],
+    "seniority": "",
+    "role_summary": "Research engineering role in machine learning and AI, specifically located in Seattle."
+  },
+  {
+    "company_name": "Amazon",
+    "role_title": "Machine Learning Engineer",
+    "department": "Machine Learning Science",
+    "required_skills": [
+      "Machine Learning",
+      "Generative AI"
+    ],
+    "seniority": "Senior",
+    "role_summary": "Senior-level Machine Learning Engineer role focusing on model customization and generative AI innovation in San Francisco."
+  }
+]

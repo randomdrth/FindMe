@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindMe - Job Outreach Email Generator</title>
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>FindMe</h1>
+            <p class="subtitle">Automated Job Outreach Email Generator</p>
+        </header>
+
+        <main>
+            <form id="resume-form" class="upload-form">
+                <div class="form-group">
+                    <label for="resume-file" class="file-label">
+                        <span class="file-label-text">Upload Resume (PDF)</span>
+                        <input type="file" id="resume-file" name="resume" accept=".pdf" required>
+                        <div class="drop-zone" id="drop-zone">
+                            <div class="drop-zone-icon">📄</div>
+                            <div class="drop-zone-text" id="drop-zone-text">Drag and drop your resume PDF here</div>
+                            <div class="drop-zone-hint">or click to browse</div>
+                            <div class="file-name" id="file-name" style="display: none;"></div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="search-online-emails">
+                        <input type="checkbox" id="search-online-emails" name="search_online_emails">
+                        Search online for emails (slower but more accurate)
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="max-job-titles">Max Job Titles</label>
+                        <input type="number" id="max-job-titles" name="max_job_titles" value="3" min="1" max="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="max-profiles-per-job">Max Profiles per Job</label>
+                        <input type="number" id="max-profiles-per-job" name="max_profiles_per_job" value="3" min="1" max="10">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submit-btn">
+                    <span class="btn-text">Generate Emails</span>
+                    <span class="btn-loading" style="display: none;">Processing...</span>
+                </button>
+            </form>
+
+            <div id="results" class="results-container" style="display: none;">
+                <h2>Generated Emails</h2>
+                <div id="results-content"></div>
+            </div>
+
+            <div id="error" class="error-container" style="display: none;">
+                <h3>Error</h3>
+                <p id="error-message"></p>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="static/js/main.js"></script>
+</body>
+</html>
+

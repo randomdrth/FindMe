@@ -7,14 +7,14 @@ URL = "https://api.scrapingdog.com/google/"
 def search_positions(title, season, role, year, output_file="positions_query_result.json"):
     """
     Calls the ScrapingDog Google Search API with the given parameters
-    and writes the JSON result to a file.
+    and optionally writes the JSON result to a file.
 
     Parameters:
         title (str)
         season (str)
         role (str)
         year (int or str)
-        output_file (str): name of the JSON file to write
+        output_file (str or None): name of the JSON file to write, or None to skip file writing
     """
 
     query = f"{title} {season} {role} position {year}"
@@ -33,25 +33,26 @@ def search_positions(title, season, role, year, output_file="positions_query_res
     if response.status_code == 200:
         positions_data = response.json()
 
-        # print preview in readable format
-        print(json.dumps(positions_data, indent=4))
-
-        # write to file
-        with open(output_file, "w") as f:
-            json.dump(positions_data, f, indent=4)
+        # write to file if output_file is provided
+        if output_file:
+            with open(output_file, "w") as f:
+                json.dump(positions_data, f, indent=4)
 
         return positions_data
     else:
-        print("Error:", response.status_code, response.text)
+        import logging
+        logging.error(f"Error querying positions: {response.status_code} {response.text}")
         return None
 
 
 # If you want to allow running this file directly:
 if __name__ == "__main__":
     # Example usage: change these or remove this block
-    search_positions(
+    result = search_positions(
         title="Data Science",
         season="summer",
         role="internship",
         year="2026"
     )
+    if result:
+        print(json.dumps(result, indent=4))

@@ -1,0 +1,59 @@
+[
+  {
+    "email_source": "generated_permutations",
+    "email_candidates": [
+      "suyi.tu@indeed.com",
+      "suyi@indeed.com",
+      "s.tu@indeed.com",
+      "suyit@indeed.com",
+      "stu@indeed.com",
+      "suyi_tu@indeed.com",
+      "s_tu@indeed.com"
+    ],
+    "email_selected": "suyi.tu@indeed.com",
+    "subject": "Data Scientist Opportunity at Indeed - University of Washington Candidate",
+    "body": "Dear Suyi Tu,\n\nI'm reaching out regarding the Data Scientist role at Indeed. As a recent graduate in Informatics and Data Science from the University of Washington Seattle, I'm particularly excited about the opportunity to contribute to Indeed's data science team.\n\nMy professional experience in retail analytics at Carrefour has equipped me with robust skills in data pipeline development, statistical modeling, and machine learning. During my internships, I developed ETL data pipelines, conducted market analyses using TensorFlow and Pandas, and created data-driven insights through advanced statistical techniques. My technical skill set includes Python, SQL, R, and data visualization tools like Tableau and PowerBI, which I believe align well with data science requirements.\n\nI would appreciate the opportunity to discuss how my background might contribute to Indeed's data science initiatives. Would you be open to a brief conversation about the role?\n\nBest regards,\n[Your Name]",
+    "contact_name": "Suyi Tu",
+    "contact_company": "Indeed.com",
+    "job_title": "Data Scientist",
+    "job_company": "Indeed"
+  },
+  {
+    "email_source": "generated_permutations",
+    "email_candidates": [
+      "julian.bishop@indeed.com",
+      "julian@indeed.com",
+      "j.bishop@indeed.com",
+      "julianb@indeed.com",
+      "jbishop@indeed.com",
+      "julian_bishop@indeed.com",
+      "j_bishop@indeed.com"
+    ],
+    "email_selected": "julian.bishop@indeed.com",
+    "subject": "Data Scientist Role at Indeed - University of Washington Graduate",
+    "body": "Dear Julian Bishop,\n\nI am reaching out regarding the Data Scientist position at Indeed.com. As a recent graduate in Informatics and Data Science from the University of Washington Seattle, I am particularly excited about the opportunity to contribute to your data science team.\n\nMy professional experience includes developing ETL data pipelines at Carrefour and conducting advanced analytics projects using Python, SQL, and machine learning libraries like SciKit Learn. My background in retail analytics and statistical modeling, combined with my technical skills in data visualization and predictive modeling, aligns well with the data science opportunities at Indeed.\n\nI would appreciate the opportunity to discuss how my background might contribute to your team. Would you be open to a brief conversation about the Data Scientist role?\n\nBest regards,\n[Your Name]",
+    "contact_name": "Julian Bishop",
+    "contact_company": "Indeed.com",
+    "job_title": "Data Scientist",
+    "job_company": "Indeed"
+  },
+  {
+    "email_source": "generated_permutations",
+    "email_candidates": [
+      "jay.swinney@indeed.com",
+      "jay@indeed.com",
+      "j.swinney@indeed.com",
+      "jays@indeed.com",
+      "jswinney@indeed.com",
+      "jay_swinney@indeed.com",
+      "j_swinney@indeed.com"
+    ],
+    "email_selected": "jay.swinney@indeed.com",
+    "subject": "Data Scientist Role at Indeed - University of Washington Graduate",
+    "body": "Dear Jay Swinney,\n\nI am reaching out regarding the Data Scientist position at Indeed, following my recent graduation with a BSc in Informatics and Data Science from the University of Washington Seattle. My background in data analytics and software development, particularly my experience developing ETL pipelines and conducting statistical modeling at Carrefour, aligns closely with the data science opportunities at Indeed.\n\nDuring my internships, I gained extensive experience in data analysis using Python, SQL, and statistical modeling tools. My technical skills in machine learning libraries like SciKit Learn and experience creating data-driven insights through tools such as Tableau and PowerBI make me a strong candidate for your data science team.\n\nI would appreciate the opportunity to discuss how my skills might contribute to Indeed's data science initiatives. Would you be open to a brief conversation about the role?\n\nBest regards,\n[Your Name]",
+    "contact_name": "Jay Swinney",
+    "contact_company": "Indeed.com",
+    "job_title": "Data Scientist",
+    "job_company": "Indeed"
+  }
+]

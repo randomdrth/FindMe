@@ -170,6 +170,158 @@ def parse_positions_from_json(query_result_json: Dict[str, Any]) -> List[Dict[st
     return llm_parse_positions(organic_results)
 
 
+def normalize_job_listings(parsed_positions: List[Dict[str, Any]], organic_results: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Normalize parsed positions into structured job listings with required fields.
+    
+    Takes parsed positions and original organic results to extract additional information
+    like required_skills, department, and role_summary using LLM.
+    
+    Args:
+        parsed_positions: List of parsed position dictionaries with title, company, location, year, level
+        organic_results: Original organic search results with full snippet and link information
+    
+    Returns:
+        List of normalized job dictionaries with:
+        - company_name
+        - role_title
+        - department (if inferable)
+        - required_skills
+        - seniority
+        - role_summary
+    """
+    logging.info(f"Normalizing {len(parsed_positions)} positions into structured job listings.")
+    
+    # Combine parsed positions with original organic results for richer context
+    combined_data = []
+    for idx, pos in enumerate(parsed_positions):
+        original_result = organic_results[idx] if idx < len(organic_results) else {}
+        combined_data.append({
+            "parsed": pos,
+            "original": {
+                "title": original_result.get("title", ""),
+                "snippet": original_result.get("snippet", ""),
+                "link": original_result.get("link", ""),
+            }
+        })
+    
+    # Format for LLM prompt
+    jobs_text = ""
+    for idx, item in enumerate(combined_data, 1):
+        parsed = item["parsed"]
+        original = item["original"]
+        jobs_text += f"\n--- Job {idx} ---\n"
+        jobs_text += f"Title: {original.get('title', '')}\n"
+        jobs_text += f"Company: {parsed.get('company', '')}\n"
+        jobs_text += f"Location: {parsed.get('location', '')}\n"
+        jobs_text += f"Level: {parsed.get('level', '')}\n"
+        jobs_text += f"Snippet: {original.get('snippet', '')}\n"
+        jobs_text += f"Link: {original.get('link', '')}\n"
+    
+    prompt = f"""
+You are normalizing job listings into a structured format. For each job provided below, extract and structure the following information:
+
+1. company_name: The company name (normalized, consistent format)
+2. role_title: The job title/role (normalized, consistent format)
+3. department: The department or team (e.g., "Engineering", "Data Science", "Product", "Analytics") - leave empty if not inferable
+4. required_skills: List of key skills/technologies mentioned (extract from snippet/title) - return as JSON array of strings
+5. seniority: The seniority level (e.g., "Intern", "Entry-level", "Mid-level", "Senior", "Lead", "Principal") - normalize from level field or infer from title
+6. role_summary: A brief 1-2 sentence summary of the role based on the snippet and title - leave empty if insufficient information
+
+Important guidelines:
+- Only extract information that is clearly present or can be reasonably inferred
+- If information is not available, use empty string "" or empty array []
+- Do NOT make up information
+- Normalize company names (remove extra spaces, standardize format)
+- Normalize role titles (consistent capitalization, remove extra details)
+- For required_skills: Extract only skills/technologies explicitly mentioned or strongly implied
+- For seniority: Map common variations (e.g., "Internship" → "Intern", "Entry-level" → "Entry-level")
+- For role_summary: Create a concise summary based on available information
+
+Return ONLY valid JSON in the following format (a JSON array, not an object):
+
+[
+  {{
+    "company_name": "<company name or empty string>",
+    "role_title": "<job title or empty string>",
+    "department": "<department or empty string>",
+    "required_skills": ["<skill1>", "<skill2>", ...],
+    "seniority": "<seniority level or empty string>",
+    "role_summary": "<brief summary or empty string>"
+  }},
+  ...
+]
+
+Return one object per job, in the same order as provided.
+
+Jobs:
+{jobs_text}
+"""
+    
+    resp = client.messages.create(
+        model="claude-3-5-haiku-20241022",
+        max_tokens=2048,
+        system="Return ONLY a JSON array as specified. No extra commentary. Extract only information that is clearly present in the data.",
+        messages=[{"role": "user", "content": prompt}],
+    )
+    
+    raw = resp.content[0].text.strip()
+    try:
+        normalized_jobs = json.loads(raw)
+    except json.JSONDecodeError as e:
+        logging.error("Failed to parse JSON from Claude in normalize_job_listings.")
+        logging.error(f"Raw response:\n{raw}")
+        raise ValueError("Claude did not return valid JSON in normalize_job_listings.") from e
+    
+    # Validate and clean results
+    result: List[Dict[str, Any]] = []
+    for item in normalized_jobs:
+        normalized = {
+            "company_name": item.get("company_name", "").strip() if isinstance(item.get("company_name"), str) else "",
+            "role_title": item.get("role_title", "").strip() if isinstance(item.get("role_title"), str) else "",
+            "department": item.get("department", "").strip() if isinstance(item.get("department"), str) else "",
+            "required_skills": item.get("required_skills", []) if isinstance(item.get("required_skills"), list) else [],
+            "seniority": item.get("seniority", "").strip() if isinstance(item.get("seniority"), str) else "",
+            "role_summary": item.get("role_summary", "").strip() if isinstance(item.get("role_summary"), str) else "",
+        }
+        result.append(normalized)
+    
+    logging.info(f"Normalized {len(result)} job listings.")
+    return result
+
+
+def parse_and_normalize_positions(query_result_json: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """
+    Parse positions from query results and normalize them into structured job listings.
+    
+    This is a convenience function that combines parsing and normalization.
+    
+    Args:
+        query_result_json: Dictionary containing search query results with organic_results
+    
+    Returns:
+        List of normalized job dictionaries
+    """
+    if not isinstance(query_result_json, dict):
+        raise TypeError("query_result_json must be a dictionary.")
+    
+    organic_results = query_result_json.get("organic_results", [])
+    if not organic_results:
+        logging.warning("No organic_results found in the JSON. Returning empty list.")
+        return []
+    
+    if not isinstance(organic_results, list):
+        raise TypeError("organic_results must be a list.")
+    
+    # Parse positions first
+    parsed_positions = llm_parse_positions(organic_results)
+    
+    # Then normalize them
+    normalized_jobs = normalize_job_listings(parsed_positions, organic_results)
+    
+    return normalized_jobs
+
+
 # CLI for quick testing
 
 def main() -> None:

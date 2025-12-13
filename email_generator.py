@@ -26,26 +26,29 @@ def llm_generate_email(
     email_info: Dict[str, Any],
     contact_info: Dict[str, Any],
     resume_data: Dict[str, Any],
+    job_role: Dict[str, Any],
 ) -> Dict[str, Any]:
     """
-    Generate a personalized, persuasive email using psychological principles.
+    Generate a personalized, professional cold outreach email.
 
     Uses information from:
     - Email info: email candidates and selected email
     - Contact info: name, company, role, snippet
     - Resume data: skills, experience, education
+    - Job role: normalized job listing with role_title, company_name, required_skills, etc.
 
-    Applies psychological principles:
-    - Name hooking (personalization)
-    - Relatability (finding common ground)
-    - Conciseness and engagement
-    - Indirect persuasion
-    - Professional yet personable tone
+    Email Requirements:
+    - Must mention candidate university
+    - Must express interest in the specific role
+    - Must explain why candidate is a good fit (skills alignment)
+    - Professional, concise, and personalized
+    - No hype language, no emojis, no placeholders
 
     Args:
         email_info: Dictionary with email_source, email_candidates, email_selected
         contact_info: Dictionary with name, company, role, link, snippet
         resume_data: Dictionary with skills, experience, education
+        job_role: Dictionary with company_name, role_title, required_skills, seniority, role_summary
 
     Returns:
         Dictionary containing all email_info fields plus subject and body
@@ -58,10 +61,25 @@ def llm_generate_email(
     contact_role = contact_info.get("role", "")
     contact_snippet = contact_info.get("snippet", "")
 
+    # Extract job role information (with defaults for missing fields)
+    job_title = job_role.get("role_title", "") or ""
+    job_company = job_role.get("company_name", "") or ""
+    job_skills = job_role.get("required_skills", []) or []
+    job_summary = job_role.get("role_summary", "") or ""
+    job_department = job_role.get("department", "") or ""
+
     # Format resume information
     skills = resume_data.get("skills", [])
     experience = resume_data.get("experience", [])
     education = resume_data.get("education", [])
+    
+    # Extract university name from education
+    university = ""
+    for edu in education:
+        institution = edu.get("institution", "")
+        if institution:
+            university = institution
+            break
 
     # Format experience for context
     experience_text = ""
@@ -77,8 +95,15 @@ def llm_generate_email(
         edu_text = f"- {edu.get('degree', 'N/A')} from {edu.get('institution', 'N/A')}"
         education_text += edu_text + "\n"
 
+    # Find skills alignment
+    matching_skills = []
+    if skills and job_skills:
+        skills_lower = [s.lower() for s in skills]
+        job_skills_lower = [s.lower() for s in job_skills]
+        matching_skills = [s for s in skills_lower if any(js in s or s in js for js in job_skills_lower)]
+    
     prompt = f"""
-You are writing a professional, concise email to connect with someone who is either at your level or in a higher position. Keep it professional, respectful, and value-focused.
+You are writing a professional, concise cold outreach email to express interest in a specific job role. This is a business email - keep it professional, respectful, and focused.
 
 CONTACT PERSON INFORMATION:
 - Name: {contact_name}
@@ -86,8 +111,17 @@ CONTACT PERSON INFORMATION:
 - Role: {contact_role}
 - About them: {contact_snippet}
 
+JOB ROLE INFORMATION:
+- Role Title: {job_title}
+- Company: {job_company}
+- Department: {job_department if job_department else 'Not specified'}
+- Required Skills: {', '.join(job_skills) if job_skills else 'Not specified'}
+- Role Summary: {job_summary if job_summary else 'Not specified'}
+
 YOUR BACKGROUND (from resume):
-Skills: {', '.join(skills) if skills else 'Not specified'}
+- University: {university if university else 'Not specified'}
+- Skills: {', '.join(skills) if skills else 'Not specified'}
+- Matching Skills: {', '.join(matching_skills) if matching_skills else 'None explicitly matching'}
 
 Experience:
 {experience_text if experience_text else 'Not specified'}
@@ -95,33 +129,31 @@ Experience:
 Education:
 {education_text if education_text else 'Not specified'}
 
-EMAIL REQUIREMENTS:
+EMAIL REQUIREMENTS (STRICT):
 
-1. **Professional Tone**: This is a business email, not casual. Respectful and polished, but not overly formal or corporate-speak.
+1. **MUST MENTION**: 
+   - Your university ({university if university else 'your educational background'})
+   - Your interest in the specific role ({job_title} at {job_company})
+   - Why you are a good fit (skills alignment: {', '.join(matching_skills[:3]) if matching_skills else 'relevant skills and experience'})
 
-2. **Hierarchy Awareness**: The recipient may be at your level or senior. Adjust tone accordingly - show respect if they're senior, peer-level collegiality if equal.
+2. **Professional Tone**: Business email - respectful, polished, not casual. No hype language, no emojis, no placeholders.
 
-3. **Structure** (keep it concise - 2-3 short paragraphs, ~100 words):
-   - **Opening**: Use their name. Reference something specific from their profile/snippet to show you did research.
-   - **Body**: Briefly introduce yourself with relevant background. Find a genuine connection point (shared interests, similar work, mutual value). Clearly articulate what value you could bring to a conversation.
-   - **Call to Action**: End with a specific, low-pressure ask: suggest a brief video call or connection to discuss [specific topic related to their work/interests]. Make it clear what they might gain from the conversation.
+3. **Structure** (keep it concise - 2-3 short paragraphs, ~120-150 words):
+   - **Opening**: Use their name. Briefly introduce yourself and mention your university.
+   - **Body**: Express specific interest in the {job_title} role at {job_company}. Explain why you're a good fit by highlighting relevant skills and experience that align with the role requirements.
+   - **Closing**: Professional closing with a clear, low-pressure call to action (e.g., request for informational conversation or application guidance).
 
-4. **Subject Line**: Specific and personalized. Mention their name, company, or something from their profile. Avoid generic phrases.
+4. **Subject Line**: Specific and professional. Mention the role or your interest. Avoid generic phrases.
 
-5. **Key Principles**:
-   - Name hook for personalization
-   - Show genuine interest in them (not just what you want)
-   - Demonstrate mutual value - what they could gain from connecting
-   - Professional but personable
-   - Concise - busy professionals appreciate brevity
-
-IMPORTANT:
-- Do NOT sound like spam, sales, or a template
-- Do NOT make up information - only use what's provided
-- Do NOT be overly casual or storytelling-focused
-- DO be professional and respectful
-- DO include a clear call to action (video call, connect, etc.)
-- DO show what value they could gain from the conversation
+5. **CRITICAL CONSTRAINTS**:
+   - NO hype language (avoid words like "amazing", "incredible", "game-changing")
+   - NO emojis
+   - NO placeholders (use actual information provided)
+   - NO made-up information
+   - DO mention university explicitly
+   - DO express interest in the specific role
+   - DO explain skills alignment
+   - DO be professional and concise
 
 Return ONLY valid JSON:
 
@@ -167,6 +199,7 @@ def generate_email_from_files(
     email_info_file: str,
     contact_info_file: str,
     resume_file: str,
+    job_role_file: str,
 ) -> Dict[str, Any]:
     """
     Generate email from JSON files.
@@ -175,6 +208,7 @@ def generate_email_from_files(
         email_info_file: Path to JSON file with email information
         contact_info_file: Path to JSON file with contact information (or single contact object)
         resume_file: Path to JSON file with resume data
+        job_role_file: Path to JSON file with normalized job role data
 
     Returns:
         Dictionary with email info, subject, and body
@@ -201,8 +235,23 @@ def generate_email_from_files(
     # Load resume data
     with open(resume_file, "r", encoding="utf-8") as f:
         resume_data = json.load(f)
+    
+    # Load job role data
+    with open(job_role_file, "r", encoding="utf-8") as f:
+        job_role_data = json.load(f)
+    
+    # Handle both list and single object formats for job role
+    if isinstance(job_role_data, list):
+        if not job_role_data:
+            raise ValueError("Job role list is empty.")
+        job_role = job_role_data[0]  # Use first job role if list
+        logging.info(f"Using first job role from list: {job_role.get('role_title', 'Unknown')}")
+    elif isinstance(job_role_data, dict):
+        job_role = job_role_data
+    else:
+        raise TypeError("Job role must be a dict or list of dicts.")
 
-    return llm_generate_email(email_info, contact_info, resume_data)
+    return llm_generate_email(email_info, contact_info, resume_data, job_role)
 
 
 # CLI for quick testing
@@ -230,6 +279,12 @@ def main() -> None:
         help="Path to JSON file with resume data (skills, experience, education).",
     )
     parser.add_argument(
+        "--job_role",
+        type=str,
+        required=True,
+        help="Path to JSON file with normalized job role data (company_name, role_title, required_skills, etc.).",
+    )
+    parser.add_argument(
         "--output",
         type=str,
         default=None,
@@ -241,6 +296,7 @@ def main() -> None:
         args.email_info,
         args.contact_info,
         args.resume,
+        args.job_role,
     )
 
     output = json.dumps(result, indent=2)

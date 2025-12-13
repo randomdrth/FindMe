@@ -21,7 +21,7 @@ from typing import Optional
 from dotenv import load_dotenv
 
 # Import CrewAI pipeline
-from crew import run_crew_pipeline
+from backend.crewai.crew import run_crew_pipeline
 
 # Setup
 load_dotenv(".venv/.env")

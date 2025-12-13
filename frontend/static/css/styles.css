@@ -1,0 +1,370 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #ffffff;
+    min-height: 100vh;
+    padding: 40px 20px;
+    color: #000000;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+header {
+    background: #000000;
+    color: #ffffff;
+    padding: 50px 40px;
+    text-align: center;
+    border-bottom: 3px solid #000000;
+}
+
+header h1 {
+    font-size: 2.8em;
+    margin-bottom: 8px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.subtitle {
+    font-size: 1em;
+    color: #cccccc;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+main {
+    padding: 50px 40px;
+    background: #ffffff;
+}
+
+.upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+label {
+    font-weight: 600;
+    color: #000000;
+    font-size: 0.9em;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+}
+
+.file-label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.file-label-text {
+    font-weight: 600;
+    color: #000000;
+    font-size: 0.9em;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+}
+
+input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.drop-zone {
+    padding: 40px 20px;
+    background: #ffffff;
+    border: 2px dashed #808080;
+    border-radius: 4px;
+    text-align: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.drop-zone:hover {
+    border-color: #000000;
+    background: #fafafa;
+}
+
+.drop-zone.drag-over {
+    border-color: #000000;
+    background: #f5f5f5;
+    border-style: solid;
+}
+
+.drop-zone-icon {
+    font-size: 2.5em;
+    color: #808080;
+    margin-bottom: 8px;
+}
+
+.drop-zone.drag-over .drop-zone-icon {
+    color: #000000;
+}
+
+.drop-zone-text {
+    color: #333333;
+    font-size: 1em;
+    font-weight: 500;
+}
+
+.drop-zone-hint {
+    color: #808080;
+    font-size: 0.85em;
+}
+
+.file-name {
+    display: inline-block;
+    padding: 12px 20px;
+    background: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    color: #000000;
+    text-align: center;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    font-size: 0.95em;
+}
+
+.file-label:hover .drop-zone {
+    border-color: #000000;
+}
+
+input[type="file"]:focus + .drop-zone {
+    border-color: #000000;
+    outline: 2px solid #000000;
+    outline-offset: 2px;
+}
+
+input[type="number"] {
+    padding: 12px 16px;
+    border: 1px solid #808080;
+    border-radius: 4px;
+    font-size: 1em;
+    background: #ffffff;
+    color: #000000;
+    transition: border-color 0.2s ease;
+    font-family: inherit;
+}
+
+input[type="number"]:focus {
+    outline: none;
+    border-color: #000000;
+}
+
+input[type="number"]:hover {
+    border-color: #333333;
+}
+
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #000000;
+    border: 1px solid #808080;
+}
+
+label[for="search-online-emails"] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    text-transform: none;
+    color: #000000;
+}
+
+.submit-btn {
+    background: #000000;
+    color: #ffffff;
+    border: 2px solid #000000;
+    padding: 16px 40px;
+    border-radius: 4px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: inherit;
+}
+
+.submit-btn:hover:not(:disabled) {
+    background: #333333;
+    border-color: #333333;
+}
+
+.submit-btn:active:not(:disabled) {
+    background: #000000;
+}
+
+.submit-btn:disabled {
+    background: #808080;
+    border-color: #808080;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.results-container {
+    margin-top: 50px;
+    padding-top: 40px;
+    border-top: 2px solid #e0e0e0;
+}
+
+.results-container h2 {
+    margin-bottom: 30px;
+    color: #000000;
+    font-size: 1.8em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+}
+
+.email-card {
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 30px;
+    margin-bottom: 25px;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.email-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #808080;
+}
+
+.email-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.email-contact {
+    font-weight: 700;
+    color: #000000;
+    font-size: 1.2em;
+    letter-spacing: -0.01em;
+}
+
+.email-address {
+    color: #666666;
+    font-size: 0.9em;
+    font-family: 'Courier New', monospace;
+    margin-top: 4px;
+    font-weight: 400;
+}
+
+.email-subject {
+    font-weight: 600;
+    color: #000000;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e0e0e0;
+    font-size: 1.1em;
+    letter-spacing: -0.01em;
+}
+
+.email-body {
+    color: #333333;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    font-size: 0.95em;
+}
+
+.email-count {
+    color: #808080;
+    font-size: 0.85em;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.error-container {
+    margin-top: 30px;
+    padding: 25px;
+    background: #f5f5f5;
+    border: 2px solid #000000;
+    border-radius: 4px;
+    color: #000000;
+}
+
+.error-container h3 {
+    margin-bottom: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 1em;
+}
+
+.error-container p {
+    color: #333333;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 20px 10px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 40px 30px;
+    }
+
+    header h1 {
+        font-size: 2.2em;
+    }
+
+    main {
+        padding: 40px 25px;
+    }
+
+    .drop-zone {
+        padding: 30px 15px;
+        min-height: 100px;
+    }
+}

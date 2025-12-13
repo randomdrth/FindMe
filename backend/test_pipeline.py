@@ -13,7 +13,7 @@ from typing import Dict, Any, Optional
 
 from dotenv import load_dotenv
 
-from crew import create_findme_crew
+from backend.crewai.crew import create_findme_crew
 
 load_dotenv(".venv/.env")
 

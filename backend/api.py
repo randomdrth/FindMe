@@ -12,10 +12,11 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, UploadFile, HTTPException, Form
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
-from crew import run_crew_pipeline
+from backend.crewai.crew import run_crew_pipeline
 
 load_dotenv(".venv/.env")
 
@@ -28,6 +29,15 @@ app = FastAPI(
     title="FindMe Pipeline API",
     description="Automated job outreach email generation pipeline",
     version="1.0.0"
+)
+
+# Add CORS middleware to allow frontend to call the API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, replace with specific frontend URL
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

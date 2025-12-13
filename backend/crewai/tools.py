@@ -8,14 +8,14 @@ from typing import Dict, Any, List
 from crewai_tools import tool
 
 # Import existing business logic
-from resume_parser import extract_pdf_text, parse_resume, to_canonical
-from role_generator import generate_roles
-from positions import search_positions
-from positions_parser import parse_and_normalize_positions
-from profiles import search_profiles
-from profiles_parser import parse_profiles_from_json
-from email_resolver import resolve_emails_for_profiles, prioritize_relevant_people
-from email_generator import llm_generate_email
+from backend.parsers.resume_parser import extract_pdf_text, parse_resume, to_canonical
+from backend.generators.role_generator import generate_roles
+from backend.search.positions import search_positions
+from backend.parsers.positions_parser import parse_and_normalize_positions
+from backend.search.profiles import search_profiles
+from backend.parsers.profiles_parser import parse_profiles_from_json
+from backend.resolvers.email_resolver import resolve_emails_for_profiles, prioritize_relevant_people
+from backend.generators.email_generator import llm_generate_email
 
 
 @tool("parse_resume_pdf")

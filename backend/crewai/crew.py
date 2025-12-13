@@ -33,6 +33,7 @@ from backend.search.profiles import search_profiles
 from backend.parsers.profiles_parser import parse_profiles_from_json
 from backend.resolvers.email_resolver import resolve_emails_for_profiles, prioritize_relevant_people
 from backend.generators.email_generator import llm_generate_email
+from backend.generators.linkedin_generator import llm_generate_linkedin_message
 
 load_dotenv(".venv/.env")
 
@@ -45,6 +46,7 @@ logging.basicConfig(
 def create_findme_crew(
     resume_path: str,
     search_online_emails: bool = False,
+    use_linkedin_messages: bool = False,
     max_job_titles: int = 3,
     max_profiles_per_job: int = 3,
     output_dir: Optional[str] = None
@@ -55,6 +57,7 @@ def create_findme_crew(
     Args:
         resume_path: Path to resume PDF file
         search_online_emails: Whether to search online for emails
+        use_linkedin_messages: Whether to generate LinkedIn messages instead of emails (when LinkedIn URL available)
         max_job_titles: Maximum number of job titles to process
         max_profiles_per_job: Maximum profiles per job
         output_dir: Optional directory to save outputs
@@ -66,6 +69,7 @@ def create_findme_crew(
     context: Dict[str, Any] = {
         "resume_path": resume_path,
         "search_online_emails": search_online_emails,
+        "use_linkedin_messages": use_linkedin_messages,
         "max_job_titles": max_job_titles,
         "max_profiles_per_job": max_profiles_per_job,
         "output_dir": output_dir,
@@ -151,17 +155,44 @@ def create_findme_crew(
     def execute_task4():
         raw_positions = context.get("raw_positions", [])
         if not raw_positions:
-            raise ValueError("raw_positions not found in context")
+            logging.warning("No raw positions found in context. This may be because:")
+            logging.warning("1. SCRAPINGDOG_API_KEY is not set")
+            logging.warning("2. Job search API returned no results")
+            context["normalized_jobs"] = []
+            return json.dumps([], indent=2)
+        
+        logging.info(f"Task 4: Normalizing {len(raw_positions)} raw position results")
+        # Log sample of raw positions for debugging
+        if raw_positions:
+            sample_result = raw_positions[0]
+            organic_results = sample_result.get("organic_results", [])
+            if organic_results:
+                logging.info(f"Sample raw result - first organic result:")
+                logging.info(f"  Title: {organic_results[0].get('title', 'N/A')}")
+                logging.info(f"  Snippet: {organic_results[0].get('snippet', 'N/A')[:200]}")
+                logging.info(f"  Link: {organic_results[0].get('link', 'N/A')}")
+        
         normalized_jobs = []
         for positions_result in raw_positions:
             try:
                 parsed_positions = parse_and_normalize_positions(positions_result)
-                normalized_jobs.extend(parsed_positions)
+                # Filter out jobs without company names
+                valid_jobs = [job for job in parsed_positions if job.get("company_name", "").strip()]
+                if len(valid_jobs) < len(parsed_positions):
+                    logging.warning(f"Filtered out {len(parsed_positions) - len(valid_jobs)} jobs without company names")
+                normalized_jobs.extend(valid_jobs)
             except Exception as e:
                 logging.warning(f"Failed to normalize positions: {e}")
+                import traceback
+                logging.warning(traceback.format_exc())
                 continue
+        
+        logging.info(f"Normalized {len(normalized_jobs)} job listings with company names")
+        if normalized_jobs:
+            logging.info(f"Sample normalized jobs: {json.dumps([{'company': j.get('company_name'), 'role': j.get('role_title')} for j in normalized_jobs[:3]], indent=2)}")
+        else:
+            logging.warning("WARNING: All normalized jobs have empty company_name fields!")
         context["normalized_jobs"] = normalized_jobs
-        logging.info(f"Normalized {len(normalized_jobs)} job listings")
         return json.dumps(normalized_jobs, indent=2)
     
     task4 = Task(
@@ -176,33 +207,52 @@ def create_findme_crew(
         normalized_jobs = context.get("normalized_jobs", [])
         if not normalized_jobs:
             raise ValueError("normalized_jobs not found in context")
+        
+        logging.info(f"Task 5: Searching for profiles across {len(normalized_jobs)} normalized jobs")
+        logging.info(f"Normalized jobs: {json.dumps([{'company': j.get('company_name'), 'role': j.get('role_title')} for j in normalized_jobs[:5]], indent=2)}")
+        
         all_profiles = []
         for job in normalized_jobs[:max_job_titles]:
             try:
                 company_name = job.get("company_name", "")
                 if not company_name:
+                    logging.warning(f"Skipping job - no company_name: {json.dumps(job, indent=2)}")
                     continue
                 role_title = job.get("role_title", "")
                 search_position = role_title or "hiring manager"
+                
+                logging.info(f"Searching profiles for: company='{company_name}', position='{search_position}'")
                 query_result = search_profiles(
                     company=company_name,
                     position=search_position,
                     output_file=None
                 )
                 if not query_result:
+                    logging.warning(f"No query result returned for {company_name} - {search_position}")
                     continue
+                
+                logging.info(f"Query result received for {company_name}, parsing profiles...")
                 profiles = parse_profiles_from_json(query_result)
                 if not profiles:
+                    logging.warning(f"No profiles parsed from query result for {company_name}")
                     continue
+                
+                logging.info(f"Parsed {len(profiles)} profiles for {company_name}, prioritizing...")
                 prioritized_profiles = prioritize_relevant_people(profiles)
+                logging.info(f"Prioritized to {len(prioritized_profiles)} profiles for {company_name}")
+                
                 for profile in prioritized_profiles[:max_profiles_per_job]:
                     profile["target_job"] = job
                     all_profiles.append(profile)
+                    logging.info(f"Added profile: {profile.get('name', 'Unknown')} at {profile.get('company', 'Unknown')}")
             except Exception as e:
                 logging.warning(f"Failed to find people for {job.get('company_name', '')}: {e}")
+                import traceback
+                logging.warning(traceback.format_exc())
                 continue
         context["profiles"] = all_profiles
-        logging.info(f"Found {len(all_profiles)} relevant profiles")
+        logging.info(f"Found {len(all_profiles)} relevant profiles total")
+        logging.info(f"Profile names: {[p.get('name', 'Unknown') for p in all_profiles]}")
         return json.dumps(all_profiles, indent=2)
     
     task5 = Task(
@@ -215,8 +265,24 @@ def create_findme_crew(
     # Task 6: Resolve Emails
     def execute_task6():
         profiles = context.get("profiles", [])
+        logging.info(f"Task 6: Resolving emails for {len(profiles)} profiles")
+        
         if not profiles:
-            raise ValueError("profiles not found in context")
+            logging.warning("=" * 80)
+            logging.warning("No profiles found in context. Debugging information:")
+            logging.warning("=" * 80)
+            logging.warning(f"Context keys: {list(context.keys())}")
+            logging.warning(f"normalized_jobs count: {len(context.get('normalized_jobs', []))}")
+            logging.warning(f"normalized_jobs sample: {json.dumps(context.get('normalized_jobs', [])[:2], indent=2)}")
+            logging.warning(f"SCRAPINGDOG_API_KEY set: {bool(os.getenv('SCRAPINGDOG_API_KEY'))}")
+            logging.warning("Possible reasons:")
+            logging.warning("1. SCRAPINGDOG_API_KEY is not set")
+            logging.warning("2. No profiles were found for the job listings")
+            logging.warning("3. Profile search API returned no results")
+            logging.warning("4. All profiles were filtered out")
+            logging.warning("=" * 80)
+            context["resolved_profiles"] = []
+            return json.dumps([], indent=2)
         resolved_profiles = []
         for profile in profiles:
             try:
@@ -243,42 +309,91 @@ def create_findme_crew(
     )
     context["_execute_task6"] = execute_task6
     
-    # Task 7: Generate Emails
+    # Task 7: Generate Emails or LinkedIn Messages
     def execute_task7():
         resolved_profiles = context.get("resolved_profiles", [])
         resume_data = context.get("resume_data")
+        use_linkedin = context.get("use_linkedin_messages", False)
         if not resolved_profiles:
-            raise ValueError("resolved_profiles not found in context")
+            logging.warning("No resolved profiles found. Cannot generate emails or LinkedIn messages.")
+            context["generated_emails"] = []
+            context["generated_linkedin_messages"] = []
+            return json.dumps({
+                "emails": [],
+                "linkedin_messages": []
+            }, indent=2)
         if not resume_data:
             raise ValueError("resume_data not found in context")
         generated_emails = []
+        generated_linkedin_messages = []
         for profile in resolved_profiles:
             try:
                 target_job = profile.get("target_job", {})
                 if not target_job:
                     continue
-                email_info = {
-                    "email_source": profile.get("email_source", ""),
-                    "email_candidates": profile.get("email_candidates", []),
-                    "email_selected": profile.get("email_selected", ""),
-                }
-                email_result = llm_generate_email(
-                    email_info=email_info,
-                    contact_info=profile,
-                    resume_data=resume_data,
-                    job_role=target_job
-                )
-                email_result["contact_name"] = profile.get("name", "")
-                email_result["contact_company"] = profile.get("company", "")
-                email_result["job_title"] = target_job.get("role_title", "")
-                email_result["job_company"] = target_job.get("company_name", "")
-                generated_emails.append(email_result)
+                
+                # Skip if person doesn't have a name (must have at least one non-whitespace character)
+                contact_name = profile.get("name", "").strip()
+                if not contact_name or len(contact_name) == 0:
+                    logging.info(f"Skipping profile - no name available (link: {profile.get('link', 'N/A')})")
+                    continue
+                
+                # Check if profile has LinkedIn URL
+                linkedin_url = profile.get("link", "")
+                has_linkedin = linkedin_url and linkedin_url.startswith("https://www.linkedin.com")
+                
+                # Get company from job, not from profile (profile company might be LinkedIn/Indeed hosting platform)
+                job_company = target_job.get("company_name", "").strip()
+                contact_company = job_company  # Person's company is the job company
+                
+                # Generate LinkedIn message ONLY if requested and LinkedIn URL is available
+                if use_linkedin:
+                    if has_linkedin:
+                        linkedin_result = llm_generate_linkedin_message(
+                            contact_info=profile,
+                            resume_data=resume_data,
+                            job_role=target_job
+                        )
+                        linkedin_result["contact_name"] = contact_name
+                        linkedin_result["linkedin_url"] = linkedin_url
+                        linkedin_result["contact_company"] = contact_company
+                        linkedin_result["job_title"] = target_job.get("role_title", "")
+                        linkedin_result["job_company"] = job_company
+                        generated_linkedin_messages.append(linkedin_result)
+                        logging.info(f"Generated LinkedIn message for {contact_name}")
+                    else:
+                        logging.info(f"Skipping {contact_name} - no LinkedIn URL available")
+                else:
+                    # Generate email ONLY if LinkedIn messages are not requested
+                    email_info = {
+                        "email_source": profile.get("email_source", ""),
+                        "email_candidates": profile.get("email_candidates", []),
+                        "email_selected": profile.get("email_selected", ""),
+                    }
+                    email_result = llm_generate_email(
+                        email_info=email_info,
+                        contact_info=profile,
+                        resume_data=resume_data,
+                        job_role=target_job
+                    )
+                    email_result["contact_name"] = contact_name
+                    email_result["contact_company"] = contact_company
+                    email_result["job_title"] = target_job.get("role_title", "")
+                    email_result["job_company"] = job_company
+                    email_result["email_candidates"] = profile.get("email_candidates", [])
+                    email_result["linkedin_url"] = linkedin_url if has_linkedin else None
+                    generated_emails.append(email_result)
+                    logging.info(f"Generated email for {contact_name}")
             except Exception as e:
-                logging.warning(f"Failed to generate email for {profile.get('name', 'Unknown')}: {e}")
+                logging.warning(f"Failed to generate message for {profile.get('name', 'Unknown')}: {e}")
                 continue
         context["generated_emails"] = generated_emails
-        logging.info(f"Generated {len(generated_emails)} emails")
-        return json.dumps(generated_emails, indent=2)
+        context["generated_linkedin_messages"] = generated_linkedin_messages
+        logging.info(f"Generated {len(generated_emails)} emails and {len(generated_linkedin_messages)} LinkedIn messages")
+        return json.dumps({
+            "emails": generated_emails,
+            "linkedin_messages": generated_linkedin_messages
+        }, indent=2)
     
     task7 = Task(
         description="Generate professional, personalized cold outreach emails for each resolved profile. Each email must mention the candidate's university, express interest in the specific role, and explain why the candidate is a good fit based on skills alignment.",
@@ -318,6 +433,7 @@ def create_findme_crew(
 def run_crew_pipeline(
     resume_path: str,
     search_online_emails: bool = False,
+    use_linkedin_messages: bool = False,
     max_job_titles: int = 3,
     max_profiles_per_job: int = 3,
     output_dir: Optional[str] = None
@@ -328,6 +444,7 @@ def run_crew_pipeline(
     Args:
         resume_path: Path to resume PDF file
         search_online_emails: Whether to search online for emails
+        use_linkedin_messages: Whether to generate LinkedIn messages instead of emails (when LinkedIn URL available)
         max_job_titles: Maximum number of job titles to process
         max_profiles_per_job: Maximum profiles per job
         output_dir: Optional directory to save outputs
@@ -343,6 +460,7 @@ def run_crew_pipeline(
     crew, context = create_findme_crew(
         resume_path=resume_path,
         search_online_emails=search_online_emails,
+        use_linkedin_messages=use_linkedin_messages,
         max_job_titles=max_job_titles,
         max_profiles_per_job=max_profiles_per_job,
         output_dir=output_dir
@@ -379,6 +497,7 @@ def run_crew_pipeline(
         "job_listings": context.get("normalized_jobs", []),
         "profiles": context.get("profiles", []),
         "emails": context.get("generated_emails", []),
+        "linkedin_messages": context.get("generated_linkedin_messages", []),
     }
     
     # Save outputs if output_dir is provided
@@ -400,6 +519,9 @@ def run_crew_pipeline(
         
         with open(output_path / "generated_emails.json", "w") as f:
             json.dump(context.get("generated_emails", []), f, indent=2)
+        
+        with open(output_path / "generated_linkedin_messages.json", "w") as f:
+            json.dump(context.get("generated_linkedin_messages", []), f, indent=2)
         
         logging.info(f"\n✓ Saved all outputs to {output_dir}")
     

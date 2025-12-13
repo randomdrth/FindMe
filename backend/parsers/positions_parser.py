@@ -70,7 +70,18 @@ You are parsing search results to extract structured position/job information. F
    - "2026 US Summer Internships - Analytics & Data Science" → "Analytics & Data Science" or "Data Science"
    - "Data Scientist - Internship [Summer 2026] - New York" → "Data Scientist"
    - Extract just the core position type/field, not the full job posting title
-2. company: The company name (may be in the title, displayed_link, or snippet)
+2. company: The actual hiring company name (extract from snippet, title, or displayed_link)
+   - CRITICAL: This is REQUIRED - you MUST extract a company name if at all possible
+   - IMPORTANT: LinkedIn, Indeed, Glassdoor, etc. are job hosting platforms where jobs are posted, NOT the hiring company
+   - If the link is from LinkedIn/Indeed/etc., the job posting is FOR another company (e.g., Amazon, Google, Microsoft)
+   - Extract the actual hiring company from the snippet or title content, not from the URL domain
+   - Look VERY CAREFULLY in the snippet and title - company names are almost always mentioned
+   - Common patterns: "at [Company]", "for [Company]", "[Company] is hiring", "[Company] - [Role]", "[Role] @ [Company]", "Join [Company]"
+   - Company names are capitalized proper nouns (Amazon, Google, Microsoft, Meta, Apple, Netflix, Tesla, etc.)
+   - Example: LinkedIn link with snippet "Machine Learning Engineer at Amazon" → company is "Amazon", not "LinkedIn"
+   - Example: Title "Data Scientist - Google" → company is "Google"
+   - Example: Snippet "Join our team at Microsoft..." → company is "Microsoft"
+   - Only leave company empty if you absolutely cannot find ANY company name after careful examination
 3. location: The location where the position is located (city, state, country, etc.) - leave empty if not specified
 4. year: The year associated with the position (e.g., 2026, 2025) - leave empty if not specified
 5. level: The level of the position (e.g., "Internship", "Senior", "Entry-level", "Junior", "Mid-level", etc.) - leave empty if not specified
@@ -80,7 +91,10 @@ Important guidelines:
 - If information is not available or unclear, leave that field as an empty string ""
 - Do NOT make up or guess information that isn't present
 - For title: Extract a generic, normalized position title - just the core role/field. Remove location, year, company, program names, and other metadata from the title field
+- Company name: Extract the ACTUAL hiring company from the content (snippet/title), not from the URL domain
 - Company name can often be found in the displayed_link (e.g., "careers.twosigma.com" suggests "Two Sigma")
+- If displayed_link contains "linkedin.com" or "indeed.com", these are hosting platforms - extract the company from the snippet/title content instead
+- Look for company names mentioned in phrases like "at [Company]", "for [Company]", "[Company] is hiring", etc.
 - Location may be in the title (e.g., "- New York") or snippet
 - Year may be in the title (e.g., "Summer 2026") or date field
 - Level may be in the title (e.g., "Internship", "Senior Data Scientist") or snippet
@@ -221,7 +235,19 @@ def normalize_job_listings(parsed_positions: List[Dict[str, Any]], organic_resul
     prompt = f"""
 You are normalizing job listings into a structured format. For each job provided below, extract and structure the following information:
 
-1. company_name: The company name (normalized, consistent format)
+1. company_name: The actual hiring company name (normalized, consistent format)
+   - CRITICAL: This is the MOST IMPORTANT field - you MUST extract a company name if at all possible
+   - IMPORTANT: LinkedIn, Indeed, Glassdoor, etc. are job hosting platforms where jobs are posted, NOT the hiring company
+   - If the link is from LinkedIn/Indeed/etc., the job posting is FOR another company (e.g., Amazon, Google, Microsoft)
+   - Extract the actual hiring company from the snippet or title content, not from the URL domain
+   - Look carefully in the snippet and title for company names - they are almost always mentioned
+   - Common patterns: "at [Company]", "for [Company]", "[Company] is hiring", "[Company] - [Role]", "[Role] @ [Company]"
+   - Company names are often capitalized proper nouns (e.g., "Amazon", "Google", "Microsoft", "Meta", "Apple")
+   - If the snippet mentions multiple companies, use the one that is hiring for this specific role
+   - Only leave company_name empty if you absolutely cannot find any company name in the snippet or title
+   - Example: A LinkedIn link with snippet "Machine Learning Engineer at Amazon" → company_name is "Amazon", not "LinkedIn"
+   - Example: Title "Data Scientist - Google" → company_name is "Google"
+   - Example: Snippet "Join our team at Microsoft..." → company_name is "Microsoft"
 2. role_title: The job title/role (normalized, consistent format)
 3. department: The department or team (e.g., "Engineering", "Data Science", "Product", "Analytics") - leave empty if not inferable
 4. required_skills: List of key skills/technologies mentioned (extract from snippet/title) - return as JSON array of strings
@@ -232,6 +258,9 @@ Important guidelines:
 - Only extract information that is clearly present or can be reasonably inferred
 - If information is not available, use empty string "" or empty array []
 - Do NOT make up information
+- company_name: Extract the ACTUAL hiring company from the content (snippet/title), not from the URL domain
+- If link contains "linkedin.com" or "indeed.com", these are hosting platforms - extract the company from the snippet/title content instead
+- Look for company names mentioned in phrases like "at [Company]", "for [Company]", "[Company] is hiring", etc.
 - Normalize company names (remove extra spaces, standardize format)
 - Normalize role titles (consistent capitalization, remove extra details)
 - For required_skills: Extract only skills/technologies explicitly mentioned or strongly implied
@@ -275,9 +304,30 @@ Jobs:
     
     # Validate and clean results
     result: List[Dict[str, Any]] = []
-    for item in normalized_jobs:
+    jobs_without_company = 0
+    for idx, item in enumerate(normalized_jobs):
+        company_name = item.get("company_name", "").strip() if isinstance(item.get("company_name"), str) else ""
+        
+        # If company_name is empty, try to extract from parsed position
+        if not company_name and idx < len(parsed_positions):
+            fallback_company = parsed_positions[idx].get("company", "").strip()
+            if fallback_company and fallback_company.lower() not in ["linkedin", "indeed", "glassdoor", "ziprecruiter", "monster"]:
+                company_name = fallback_company
+                logging.info(f"Using fallback company name from parsed position: {company_name}")
+        
+        if not company_name:
+            jobs_without_company += 1
+            # Log the original data for debugging
+            if idx < len(combined_data):
+                original = combined_data[idx]["original"]
+                parsed = combined_data[idx]["parsed"]
+                logging.warning(f"Job {idx+1} has no company_name:")
+                logging.warning(f"  Title: {original.get('title', 'N/A')}")
+                logging.warning(f"  Snippet: {original.get('snippet', 'N/A')[:200]}")
+                logging.warning(f"  Parsed company: {parsed.get('company', 'N/A')}")
+        
         normalized = {
-            "company_name": item.get("company_name", "").strip() if isinstance(item.get("company_name"), str) else "",
+            "company_name": company_name,
             "role_title": item.get("role_title", "").strip() if isinstance(item.get("role_title"), str) else "",
             "department": item.get("department", "").strip() if isinstance(item.get("department"), str) else "",
             "required_skills": item.get("required_skills", []) if isinstance(item.get("required_skills"), list) else [],
@@ -286,7 +336,10 @@ Jobs:
         }
         result.append(normalized)
     
-    logging.info(f"Normalized {len(result)} job listings.")
+    if jobs_without_company > 0:
+        logging.warning(f"WARNING: {jobs_without_company} out of {len(result)} normalized jobs have empty company_name")
+    
+    logging.info(f"Normalized {len(result)} job listings ({len(result) - jobs_without_company} with company names).")
     return result
 
 

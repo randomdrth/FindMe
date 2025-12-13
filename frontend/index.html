@@ -29,6 +29,14 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="use-linkedin-messages-only">
+                        <input type="checkbox" id="use-linkedin-messages-only" name="use_linkedin_messages_only">
+                        Generate LinkedIn messages only (when LinkedIn profile available)
+                    </label>
+                    <div class="form-hint">If checked, generates LinkedIn messages only. If unchecked, generates emails only.</div>
+                </div>
+
+                <div class="form-group">
                     <label for="search-online-emails">
                         <input type="checkbox" id="search-online-emails" name="search_online_emails">
                         Search online for emails (slower but more accurate)
@@ -48,7 +56,7 @@
                 </div>
 
                 <button type="submit" class="submit-btn" id="submit-btn">
-                    <span class="btn-text">Generate Emails</span>
+                    <span class="btn-text" id="btn-text">Generate Messages</span>
                     <span class="btn-loading" style="display: none;">Processing...</span>
                 </button>
             </form>

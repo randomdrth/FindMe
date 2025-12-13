@@ -12,7 +12,7 @@ const dropZone = document.getElementById('drop-zone');
 const dropZoneText = document.getElementById('drop-zone-text');
 const fileNameDisplay = document.getElementById('file-name');
 const submitBtn = document.getElementById('submit-btn');
-const btnText = submitBtn.querySelector('.btn-text');
+const btnText = document.getElementById('btn-text');
 const btnLoading = submitBtn.querySelector('.btn-loading');
 const resultsContainer = document.getElementById('results');
 const resultsContent = document.getElementById('results-content');
@@ -80,6 +80,16 @@ dropZone.addEventListener('drop', (e) => {
     }, false);
 });
 
+// Update button text based on checkbox selection
+const linkedinOnlyCheckbox = document.getElementById('use-linkedin-messages-only');
+linkedinOnlyCheckbox.addEventListener('change', () => {
+    if (linkedinOnlyCheckbox.checked) {
+        btnText.textContent = 'Generate LinkedIn Messages';
+    } else {
+        btnText.textContent = 'Generate Emails';
+    }
+});
+
 // Handle form submission
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -103,8 +113,14 @@ form.addEventListener('submit', async (e) => {
         return;
     }
     
+    // Get message type selection
+    const useLinkedInMessagesOnly = document.getElementById('use-linkedin-messages-only').checked;
+    
     // Add file to form data
     formData.append('resume', file);
+    
+    // Add use_linkedin_messages parameter based on checkbox selection
+    formData.append('use_linkedin_messages', useLinkedInMessagesOnly);
     
     // Show loading state
     setLoadingState(true);
@@ -128,6 +144,13 @@ form.addEventListener('submit', async (e) => {
         }
         
         const data = await response.json();
+        
+        // Debug logging
+        console.log('API Response:', data);
+        console.log('Emails:', data.emails);
+        console.log('LinkedIn Messages:', data.linkedin_messages);
+        console.log('Total Emails:', data.total_emails);
+        console.log('Total LinkedIn Messages:', data.total_linkedin_messages);
         
         // Display results
         displayResults(data);
@@ -159,20 +182,193 @@ function setLoadingState(loading) {
 }
 
 function displayResults(data) {
-    if (!data.emails || data.emails.length === 0) {
-        showError('No emails were generated. Please try again with different parameters.');
+    console.log('displayResults called with:', data);
+    console.log('data.emails:', data.emails, 'type:', typeof data.emails, 'isArray:', Array.isArray(data.emails));
+    console.log('data.linkedin_messages:', data.linkedin_messages, 'type:', typeof data.linkedin_messages, 'isArray:', Array.isArray(data.linkedin_messages));
+    
+    const hasEmails = data.emails && Array.isArray(data.emails) && data.emails.length > 0;
+    const hasLinkedInMessages = data.linkedin_messages && Array.isArray(data.linkedin_messages) && data.linkedin_messages.length > 0;
+    
+    console.log('hasEmails:', hasEmails, 'hasLinkedInMessages:', hasLinkedInMessages);
+    
+    if (!hasEmails && !hasLinkedInMessages) {
+        console.error('No emails or LinkedIn messages found in response');
+        showError('No emails or LinkedIn messages were generated. Please try again with different parameters.');
         return;
     }
     
     resultsContent.innerHTML = '';
     
-    data.emails.forEach((email, index) => {
-        const emailCard = createEmailCard(email, index + 1, data.total_emails);
-        resultsContent.appendChild(emailCard);
+    // Create a map to combine emails and LinkedIn messages by contact name
+    const peopleMap = new Map();
+    
+    // Add emails to map
+    if (hasEmails) {
+        data.emails.forEach((email) => {
+            const key = email.contact_name.toLowerCase();
+            if (!peopleMap.has(key)) {
+                peopleMap.set(key, {
+                    contact_name: email.contact_name,
+                    contact_company: email.contact_company || '',
+                    job_title: email.job_title || '',
+                    job_company: email.job_company || '',
+                    email: email,
+                    linkedin: null
+                });
+            } else {
+                const person = peopleMap.get(key);
+                person.email = email;
+            }
+        });
+    }
+    
+    // Add LinkedIn messages to map
+    if (hasLinkedInMessages) {
+        data.linkedin_messages.forEach((msg) => {
+            const key = msg.contact_name.toLowerCase();
+            if (!peopleMap.has(key)) {
+                peopleMap.set(key, {
+                    contact_name: msg.contact_name,
+                    contact_company: msg.contact_company || '',
+                    job_title: msg.job_title || '',
+                    job_company: msg.job_company || '',
+                    email: null,
+                    linkedin: msg
+                });
+            } else {
+                const person = peopleMap.get(key);
+                person.linkedin = msg;
+            }
+        });
+    }
+    
+    // Update heading
+    const resultsHeading = document.querySelector('#results h2');
+    resultsHeading.textContent = `Generated Contacts (${peopleMap.size})`;
+    
+    // Display each person with all their information
+    let index = 1;
+    peopleMap.forEach((person) => {
+        const personCard = createPersonCard(person, index, peopleMap.size);
+        resultsContent.appendChild(personCard);
+        index++;
     });
     
     resultsContainer.style.display = 'block';
     resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function createPersonCard(person, index, total) {
+    const card = document.createElement('div');
+    card.className = 'person-card';
+    
+    const name = person.contact_name || 'Unknown';
+    const company = person.contact_company || 'Not specified';
+    const jobTitle = person.job_title || 'Not specified';
+    const jobCompany = person.job_company || 'Not specified';
+    
+    let emailSection = '';
+    if (person.email) {
+        const emailAddress = person.email.email_address || 'Not available';
+        const emailCandidates = person.email.email_candidates || [];
+        const subject = person.email.subject || 'No subject';
+        const emailBody = person.email.email_content || 'No content';
+        
+        let emailCandidatesHtml = '';
+        if (emailCandidates.length > 0) {
+            emailCandidatesHtml = `
+                <div class="info-section">
+                    <div class="info-label">Possible Email Addresses:</div>
+                    <div class="email-candidates">
+                        ${emailCandidates.map(email => `<div class="email-candidate">${escapeHtml(email)}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        emailSection = `
+            <div class="info-section">
+                <div class="info-label">Email Address:</div>
+                <div class="info-value email-selected">${escapeHtml(emailAddress)}</div>
+            </div>
+            ${emailCandidatesHtml}
+            <div class="info-section">
+                <div class="info-label">Email Subject:</div>
+                <div class="email-subject">${escapeHtml(subject)}</div>
+            </div>
+            <div class="info-section">
+                <div class="info-label">Email Message:</div>
+                <div class="email-body">${escapeHtml(emailBody)}</div>
+            </div>
+        `;
+    }
+    
+    let linkedinSection = '';
+    if (person.linkedin) {
+        const linkedinUrl = person.linkedin.linkedin_url || '';
+        const message = person.linkedin.message || 'No message';
+        const connectionNote = person.linkedin.connection_request_note || 'No connection note';
+        
+        linkedinSection = `
+            <div class="info-section">
+                <div class="info-label">LinkedIn Profile:</div>
+                <div class="linkedin-url">
+                    <a href="${escapeHtml(linkedinUrl)}" target="_blank" rel="noopener noreferrer">
+                        ${escapeHtml(linkedinUrl)}
+                    </a>
+                </div>
+            </div>
+            <div class="info-section">
+                <div class="info-label">Connection Request Note:</div>
+                <div class="email-body">${escapeHtml(connectionNote)}</div>
+            </div>
+            <div class="info-section">
+                <div class="info-label">Full LinkedIn Message:</div>
+                <div class="email-body">${escapeHtml(message)}</div>
+            </div>
+        `;
+    } else if (person.email && person.email.linkedin_url) {
+        // Show LinkedIn URL if available but no message generated
+        linkedinSection = `
+            <div class="info-section">
+                <div class="info-label">LinkedIn Profile:</div>
+                <div class="linkedin-url">
+                    <a href="${escapeHtml(person.email.linkedin_url)}" target="_blank" rel="noopener noreferrer">
+                        ${escapeHtml(person.email.linkedin_url)}
+                    </a>
+                </div>
+                <div class="info-note">LinkedIn message not generated</div>
+            </div>
+        `;
+    }
+    
+    card.innerHTML = `
+        <div class="person-header">
+            <div class="person-number">Person ${index} of ${total}</div>
+        </div>
+        <div class="person-info-grid">
+            <div class="info-section">
+                <div class="info-label">Name:</div>
+                <div class="info-value">${escapeHtml(name)}</div>
+            </div>
+            <div class="info-section">
+                <div class="info-label">Company:</div>
+                <div class="info-value">${escapeHtml(company)}</div>
+            </div>
+            <div class="info-section">
+                <div class="info-label">Job Title:</div>
+                <div class="info-value">${escapeHtml(jobTitle)}</div>
+            </div>
+            <div class="info-section">
+                <div class="info-label">Job Company:</div>
+                <div class="info-value">${escapeHtml(jobCompany)}</div>
+            </div>
+        </div>
+        ${linkedinSection}
+        ${emailSection}
+    `;
+    
+    return card;
 }
 
 function createEmailCard(email, index, total) {
@@ -203,6 +399,40 @@ function showError(message) {
     errorMessage.textContent = message;
     errorContainer.style.display = 'block';
     errorContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function createLinkedInCard(msg, index, total) {
+    const card = document.createElement('div');
+    card.className = 'email-card linkedin-card';
+    
+    const contactName = msg.contact_name || 'Unknown';
+    const linkedinUrl = msg.linkedin_url || '';
+    const message = msg.message || 'No message';
+    const connectionNote = msg.connection_request_note || 'No connection note';
+    
+    card.innerHTML = `
+        <div class="email-header">
+            <div>
+                <div class="email-contact">${escapeHtml(contactName)}</div>
+                <div class="email-address">
+                    <a href="${escapeHtml(linkedinUrl)}" target="_blank" rel="noopener noreferrer">
+                        ${escapeHtml(linkedinUrl)}
+                    </a>
+                </div>
+            </div>
+            <div class="email-count">LinkedIn Message ${index} of ${total}</div>
+        </div>
+        <div class="linkedin-section">
+            <div class="linkedin-label">Connection Request Note:</div>
+            <div class="email-body">${escapeHtml(connectionNote)}</div>
+        </div>
+        <div class="linkedin-section">
+            <div class="linkedin-label">Full Message:</div>
+            <div class="email-body">${escapeHtml(message)}</div>
+        </div>
+    `;
+    
+    return card;
 }
 
 function escapeHtml(text) {

@@ -20,10 +20,11 @@ FindMe is an end-to-end AI agent pipeline that:
 - **FastAPI** - REST API framework
 - **CrewAI** - Multi-agent orchestration framework
 - **Anthropic Claude** - LLM for parsing, inference, and generation
-- **langchain-anthropic** - LangChain integration for Claude
 - **ScrapingDog API** - Web scraping for job searches and email discovery
 - **PyPDF2** - PDF parsing
 - **Uvicorn** - ASGI server
+
+**Note**: `langchain-anthropic` is included as a dependency because CrewAI agents require LangChain-compatible LLM objects, but we're not directly using LangChain as a framework.
 
 ### Frontend
 - **HTML5** - Structure

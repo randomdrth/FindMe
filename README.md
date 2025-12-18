@@ -37,7 +37,7 @@ FindMe is an end-to-end AI agent pipeline that:
 - Python 3.10 or higher
 - API Keys:
   - `CLAUDE_API_KEY` - Anthropic Claude API key
-  - `SCRAPINGDOG_API_KEY` - ScrapingDog API key (optional, for enhanced email search)
+  - `SCRAPINGDOG_API_KEY` - ScrapingDog API key
 
 ## Installation
 
@@ -176,10 +176,16 @@ curl -X POST "http://localhost:8000/generate-emails" \
 
 - **Connection timeout**: Ensure backend is running on port 8000
 - **Import errors**: Make sure you're running from the project root directory and virtual environment is activated
-- **API key errors**: Verify `.venv/.env` file exists with `CLAUDE_API_KEY` set (note: `ANTHROPIC_API_KEY` is automatically set from `CLAUDE_API_KEY`). **Warning**: If you still encounter `ANTHROPIC_API_KEY is required` errors, set both `CLAUDE_API_KEY` and `ANTHROPIC_API_KEY` in your `.venv/.env` file with the same API key value:
+- **API key errors**: Verify `.venv/.env` file exists with all required keys set. Your `.venv/.env` file should look like:
   ```env
-  CLAUDE_API_KEY=your_api_key_here
-  ANTHROPIC_API_KEY=your_api_key_here
+  CLAUDE_API_KEY=your_claude_api_key_here
+  SCRAPINGDOG_API_KEY=your_scrapingdog_api_key_here
+  ```
+  **Note**: `ANTHROPIC_API_KEY` is automatically set from `CLAUDE_API_KEY`. **Warning**: If you still encounter `ANTHROPIC_API_KEY is required` errors, add `ANTHROPIC_API_KEY` with the same value as `CLAUDE_API_KEY`:
+  ```env
+  CLAUDE_API_KEY=your_claude_api_key_here
+  ANTHROPIC_API_KEY=your_claude_api_key_here
+  SCRAPINGDOG_API_KEY=your_scrapingdog_api_key_here
   ```
 - **Port conflicts**: Change ports in `run_api.py` and `frontend/static/js/main.js` if needed
 - **Missing langchain-anthropic**: Run `pip install langchain-anthropic` if you get import errors related to ChatAnthropic

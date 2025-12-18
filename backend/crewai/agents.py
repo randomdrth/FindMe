@@ -8,12 +8,26 @@ import os
 from typing import Dict, Any
 from crewai import Agent
 from dotenv import load_dotenv
+from langchain_anthropic import ChatAnthropic
 
 load_dotenv(".venv/.env")
 
 # Get model configuration
 CLAUDE_API_KEY = os.getenv("CLAUDE_API_KEY")
 MODEL_NAME = "claude-3-5-haiku-20241022"
+
+# Create Claude LLM instance for CrewAI agents
+if not CLAUDE_API_KEY:
+    raise RuntimeError("CLAUDE_API_KEY is not set in the environment or .env file.")
+
+# Set ANTHROPIC_API_KEY for langchain-anthropic (it checks this env var)
+os.environ["ANTHROPIC_API_KEY"] = CLAUDE_API_KEY
+
+claude_llm = ChatAnthropic(
+    model=MODEL_NAME,
+    api_key=CLAUDE_API_KEY,
+    temperature=0.7
+)
 
 
 def create_resume_parser_agent() -> Agent:
@@ -29,6 +43,7 @@ def create_resume_parser_agent() -> Agent:
         backstory="You are an expert resume parser with deep understanding of various resume formats. You excel at extracting key information including technical skills, work experience, educational background, and seniority levels from unstructured resume text.",
         verbose=True,
         allow_delegation=False,
+        llm=claude_llm,
     )
 
 
@@ -45,6 +60,7 @@ def create_role_inference_agent() -> Agent:
         backstory="You are a career advisor and job market expert. You understand how skills, education, and experience translate to specific job roles. You think creatively about career paths and can identify roles candidates might not have held yet but are well-suited for based on their capabilities.",
         verbose=True,
         allow_delegation=False,
+        llm=claude_llm,
     )
 
 
@@ -61,6 +77,7 @@ def create_job_search_agent() -> Agent:
         backstory="You are a job search specialist with expertise in querying various job search platforms and APIs. You know how to construct effective search queries and retrieve relevant job postings.",
         verbose=True,
         allow_delegation=False,
+        llm=claude_llm,
     )
 
 
@@ -77,6 +94,7 @@ def create_job_normalizer_agent() -> Agent:
         backstory="You are a data normalization expert specializing in job market data. You excel at extracting and structuring information from unstructured job postings, identifying key details like required skills, seniority levels, and department information.",
         verbose=True,
         allow_delegation=False,
+        llm=claude_llm,
     )
 
 
@@ -93,6 +111,7 @@ def create_people_finder_agent() -> Agent:
         backstory="You are a professional networking specialist who excels at finding the right contacts at companies. You understand organizational hierarchies and know how to identify key decision-makers and hiring managers for specific roles.",
         verbose=True,
         allow_delegation=False,
+        llm=claude_llm,
     )
 
 
@@ -109,6 +128,7 @@ def create_email_resolver_agent() -> Agent:
         backstory="You are an email research specialist with expertise in finding contact information. You know common email formats used by companies and can generate likely email permutations when direct information isn't available.",
         verbose=True,
         allow_delegation=False,
+        llm=claude_llm,
     )
 
 
@@ -125,5 +145,6 @@ def create_outreach_writer_agent() -> Agent:
         backstory="You are an expert business communication writer specializing in cold outreach. You write professional, respectful emails that are personalized and compelling without using hype language, emojis, or placeholders. You understand how to highlight relevant skills and experience effectively.",
         verbose=True,
         allow_delegation=False,
+        llm=claude_llm,
     )
 
